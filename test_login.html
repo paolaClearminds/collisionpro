@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>COLLISION PRO - Test Login</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --bg-primary: #0f172a;
+        --bg-secondary: #1a2847;
+        --text-primary: #e2e8f0;
+        --accent-primary: #00d9ff;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        min-height: 100vh;
+      }
+
+      .login-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 100vh;
+        background: linear-gradient(
+          135deg,
+          var(--bg-primary) 0%,
+          var(--bg-secondary) 100%
+        );
+        padding: 20px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 999;
+      }
+
+      .login-box {
+        background: var(--bg-secondary);
+        border: 1px solid rgba(0, 217, 255, 0.2);
+        border-radius: 12px;
+        padding: 48px;
+        width: 100%;
+        max-width: 400px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      }
+
+      .login-header h1 {
+        text-align: center;
+        margin-bottom: 8px;
+        font-size: 1.5rem;
+        color: var(--accent-primary);
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 0.875rem;
+      }
+
+      .form-input {
+        width: 100%;
+        padding: 10px 12px;
+        background: var(--bg-primary);
+        border: 1px solid rgba(0, 217, 255, 0.2);
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-size: 0.875rem;
+      }
+
+      .form-input:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.1);
+      }
+
+      .btn-primary {
+        width: 100%;
+        padding: 12px;
+        background: linear-gradient(90deg, #00d9ff 0%, #0099cc 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 16px;
+      }
+
+      .btn-primary:hover {
+        opacity: 0.9;
+      }
+
+      .login-help {
+        margin-top: 24px;
+        padding-top: 24px;
+        border-top: 1px solid rgba(0, 217, 255, 0.2);
+      }
+
+      .debug-log {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: rgba(0, 0, 0, 0.8);
+        color: #00ff00;
+        padding: 15px;
+        border-radius: 8px;
+        max-width: 300px;
+        max-height: 300px;
+        overflow-y: auto;
+        font-family: monospace;
+        font-size: 0.75rem;
+        z-index: 1000;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-container">
+      <div class="login-box">
+        <div class="login-header">
+          <h1>COLLISION PRO</h1>
+          <p style="text-align: center; color: #666; font-size: 0.875rem">
+            Sistema de Gestión de Reparaciones
+          </p>
+        </div>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input
+              type="email"
+              class="form-input"
+              id="loginEmail"
+              placeholder="admin@collisionpro.com"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Contraseña</label>
+            <input
+              type="password"
+              class="form-input"
+              id="loginPassword"
+              placeholder="password"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn-primary">Ingresar al Sistema</button>
+        </form>
+
+        <div class="login-help">
+          <p
+            style="
+              text-align: center;
+              color: #666;
+              font-size: 0.875rem;
+              margin-top: 16px;
+            "
+          >
+            Credenciales de prueba:
+          </p>
+          <div
+            style="
+              background: var(--bg-primary);
+              padding: 12px;
+              border-radius: 6px;
+              margin-top: 12px;
+              font-size: 0.75rem;
+            "
+          >
+            <p><span style="font-weight: 600">Administrador:</span></p>
+            <p>admin@collisionpro.com / password</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="debug-log" id="debugLog"></div>
+
+    <script>
+      // Debug log
+      const logs = [];
+      const debugLog = document.getElementById("debugLog");
+
+      function addLog(msg) {
+        logs.push(msg);
+        debugLog.innerHTML = logs.join("<br>");
+        console.log(msg);
+      }
+
+      addLog("✓ Página cargada");
+
+      const form = document.getElementById("loginForm");
+      addLog("✓ Formulario encontrado: " + (form ? "SÍ" : "NO"));
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        addLog("✓ Submit event disparado");
+
+        const email = document.getElementById("loginEmail").value;
+        const password = document.getElementById("loginPassword").value;
+
+        addLog("Email: " + email);
+        addLog("Password: " + password);
+
+        if (email && password) {
+          addLog("✓ Credenciales válidas");
+          alert("Login exitoso: " + email);
+        } else {
+          addLog("✗ Credenciales vacías");
+        }
+      });
+
+      addLog("✓ Event listener agregado");
+    </script>
+  </body>
+</html>
