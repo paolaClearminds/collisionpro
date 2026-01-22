@@ -312,3 +312,4 @@ localStorage.setItem('collisionPro_proformas', JSON.stringify(proformas));
 **Recomendación Principal:**
 **Implementar localStorage INMEDIATAMENTE** antes de continuar con otras funcionalidades. Esto garantizará que el trabajo de los usuarios no se pierda.
 
+

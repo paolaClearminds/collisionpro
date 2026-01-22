@@ -4,18 +4,41 @@
    ============================================ */
 
 // ============================================
+// CONSTANTES DE ESTADOS
+// ============================================
+const PROFORMA_ESTADOS = {
+  PENDIENTE: 'Pendiente',              // Default cuando se crea
+  ENVIADO_SEGURO: 'Enviado a Seguro',  // Al descargar archivo
+  PROCESADO: 'Procesado por Seguro',   // Aprobado → Crea Orden de Trabajo
+  RECHAZADO: 'Rechazado'               // No procede
+};
+
+const VEHICULO_ESTADOS = {
+  RECEPCION: 'Recepción',
+  EN_PROFORMA: 'En Proforma',
+  ESPERANDO_SEGURO: 'Esperando Seguro',
+  ORDEN_GENERADA: 'Orden Generada',    // ← Nuevo estado intermedio
+  EN_REPARACION: 'En Reparación',
+  CONTROL_CALIDAD: 'Control de Calidad',
+  LISTO_ENTREGA: 'Listo para Entrega',
+  FACTURADO: 'Facturado',
+  ENTREGADO: 'Entregado',
+  NEGADO: 'Negado/Cancelado'
+};
+
+// ============================================
 // DATOS INICIALES
 // ============================================
 const initialData = {
-  vehicles: [
-    {
-      id: 1,
+    vehicles: [
+        {
+            id: 1,
       placa: "PBX-1234",
       marca: "Toyota",
       modelo: "Corolla",
-      anio: 2022,
+            anio: 2022,
       color: "Blanco",
-      estado: "En reparación",
+      estado: VEHICULO_ESTADOS.EN_REPARACION,
       sucursal: "Quito Norte",
       fechaIngreso: "2024-01-15",
       cliente: {
@@ -31,7 +54,7 @@ const initialData = {
         broker: "Broker ABC",
         telefonoSeguro: "022345678",
       },
-      tieneSeguro: true,
+            tieneSeguro: true,
       descripcionDanios:
         "Golpe frontal lado izquierdo, parachoque y guardafango afectados",
       bitacoraDetalle:
@@ -39,15 +62,15 @@ const initialData = {
       fotos: ["foto1.jpg", "foto2.jpg"],
       videos: ["video1.mp4"],
       archivosSeguro: [],
-    },
-    {
-      id: 2,
+        },
+        {
+            id: 2,
       placa: "GYE-5678",
       marca: "Chevrolet",
       modelo: "Sail",
-      anio: 2021,
+            anio: 2021,
       color: "Gris",
-      estado: "Esperando aprobación",
+      estado: VEHICULO_ESTADOS.EN_PROFORMA,
       sucursal: "Guayaquil",
       fechaIngreso: "2024-01-18",
       cliente: {
@@ -56,22 +79,22 @@ const initialData = {
         telefono: "0987654321",
         email: "ana@email.com",
       },
-      seguro: null,
-      tieneSeguro: false,
+            seguro: null,
+            tieneSeguro: false,
       descripcionDanios: "Puerta lateral derecha abollada",
       bitacoraDetalle: "",
       fotos: ["foto3.jpg"],
       videos: [],
       archivosSeguro: [],
-    },
-    {
-      id: 3,
+        },
+        {
+            id: 3,
       placa: "PCH-9012",
       marca: "Kia",
       modelo: "Rio",
-      anio: 2023,
+            anio: 2023,
       color: "Rojo",
-      estado: "Finalizado",
+      estado: VEHICULO_ESTADOS.ENTREGADO,
       sucursal: "Quito Sur",
       fechaIngreso: "2024-01-10",
       cliente: {
@@ -87,7 +110,7 @@ const initialData = {
         broker: "Broker XYZ",
         telefonoSeguro: "023456789",
       },
-      tieneSeguro: true,
+            tieneSeguro: true,
       descripcionDanios: "Colisión trasera, bumper y luces afectadas",
       bitacoraDetalle:
         "Radio: Funciona, Llantas: Desgaste normal, Luces: Todas funcionales",
@@ -102,7 +125,7 @@ const initialData = {
       modelo: "Versa",
       anio: 2020,
       color: "Negro",
-      estado: "En reparación",
+      estado: VEHICULO_ESTADOS.CONTROL_CALIDAD,
       sucursal: "Guayaquil",
       fechaIngreso: "2024-01-20",
       cliente: {
@@ -132,7 +155,7 @@ const initialData = {
       modelo: "Elantra",
       anio: 2023,
       color: "Plateado",
-      estado: "Esperando aprobación",
+      estado: VEHICULO_ESTADOS.RECEPCION,
       sucursal: "Quito Norte",
       fechaIngreso: "2024-01-22",
       cliente: {
@@ -162,7 +185,7 @@ const initialData = {
       modelo: "3",
       anio: 2022,
       color: "Rojo",
-      estado: "Finalizado",
+      estado: VEHICULO_ESTADOS.ENTREGADO,
       sucursal: "Quito Sur",
       fechaIngreso: "2024-01-05",
       cliente: {
@@ -185,17 +208,17 @@ const initialData = {
       videos: [],
       archivosSeguro: [],
     },
-  ],
-  proformas: [
-    {
-      id: 1,
-      vehiculoId: 1,
+    ],
+    proformas: [
+        {
+            id: 1,
+            vehiculoId: 1,
       placa: "PBX-1234",
       numero: "PRO-2024-001",
       fecha: "2024-01-16",
       version: "original",
-      estado: "Enviada al seguro",
-      items: [
+      estado: PROFORMA_ESTADOS.ENVIADO_SEGURO,
+            items: [
         {
           id: 1,
           descripcion: "Parachoque delantero",
@@ -224,21 +247,21 @@ const initialData = {
           precioUnitario: 350,
           subtotal: 350,
         },
-      ],
-      total: 1280,
+            ],
+            total: 1280,
       observaciones: "Daños por colisión frontal",
       creadoPor: { nombre: "María García", email: "maria@collisionpro.com" },
       fechaCreacion: "2024-01-16",
-    },
-    {
-      id: 2,
-      vehiculoId: 1,
+        },
+        {
+            id: 2,
+            vehiculoId: 1,
       placa: "PBX-1234",
       numero: "PRO-2024-001-A",
       fecha: "2024-01-18",
       version: "ajustada",
-      estado: "Aprobada - Orden de trabajo",
-      items: [
+      estado: PROFORMA_ESTADOS.PROCESADO,
+            items: [
         {
           id: 1,
           descripcion: "Parachoque delantero",
@@ -267,22 +290,22 @@ const initialData = {
           precioUnitario: 300,
           subtotal: 300,
         },
-      ],
-      total: 1100,
+            ],
+            total: 1100,
       observaciones: "Ajustes realizados por el seguro",
       proformaOriginalId: 1,
       creadoPor: { nombre: "Carlos López", email: "carlos@collisionpro.com" },
       fechaCreacion: "2024-01-18",
-    },
-    {
-      id: 3,
-      vehiculoId: 3,
+        },
+        {
+            id: 3,
+            vehiculoId: 3,
       placa: "PCH-9012",
       numero: "PRO-2024-002",
       fecha: "2024-01-11",
       version: "original",
-      estado: "Procesada por seguro",
-      items: [
+      estado: PROFORMA_ESTADOS.PROCESADO,
+            items: [
         {
           id: 1,
           descripcion: "Bumper trasero",
@@ -304,21 +327,21 @@ const initialData = {
           precioUnitario: 25,
           subtotal: 125,
         },
-      ],
-      total: 725,
+            ],
+            total: 725,
       observaciones: "Reparación por colisión trasera",
       creadoPor: { nombre: "Ana Rodríguez", email: "ana@collisionpro.com" },
       fechaCreacion: "2024-01-11",
-    },
-    {
-      id: 4,
-      vehiculoId: 3,
+        },
+        {
+            id: 4,
+            vehiculoId: 3,
       placa: "PCH-9012",
       numero: "PRO-2024-002-A",
       fecha: "2024-01-12",
       version: "ajustada",
-      estado: "Aprobada - Orden de trabajo",
-      items: [
+      estado: PROFORMA_ESTADOS.PROCESADO,
+            items: [
         {
           id: 1,
           descripcion: "Bumper trasero",
@@ -340,8 +363,8 @@ const initialData = {
           precioUnitario: 25,
           subtotal: 100,
         },
-      ],
-      total: 650,
+            ],
+            total: 650,
       observaciones: "Aprobado por seguro",
       proformaOriginalId: 3,
       creadoPor: { nombre: "Ana Rodríguez", email: "ana@collisionpro.com" },
@@ -354,7 +377,7 @@ const initialData = {
       numero: "PRO-2024-003",
       fecha: "2024-01-21",
       version: "original",
-      estado: "Pendiente",
+      estado: PROFORMA_ESTADOS.PENDIENTE,
       items: [
         {
           id: 1,
@@ -397,7 +420,7 @@ const initialData = {
       numero: "PRO-2024-004",
       fecha: "2024-01-23",
       version: "original",
-      estado: "Enviada al seguro",
+      estado: PROFORMA_ESTADOS.ENVIADO_SEGURO,
       items: [
         {
           id: 1,
@@ -433,8 +456,8 @@ const initialData = {
       creadoPor: { nombre: "Asesor Quito Norte", email: "asesor1@collisionpro.com" },
       fechaCreacion: "2024-01-23",
     },
-  ],
-  gastos: [
+    ],
+    gastos: [
     {
       id: 1,
       vehiculoId: 1,
@@ -566,11 +589,11 @@ const initialData = {
 // ESTADO DE LA APLICACIÓN
 // ============================================
 let appState = {
-  data: JSON.parse(JSON.stringify(initialData)),
+    data: JSON.parse(JSON.stringify(initialData)),
   currentView: "dashboard",
   selectedSucursal: "Todas",
-  selectedVehicle: null,
-  selectedProforma: null,
+    selectedVehicle: null,
+    selectedProforma: null,
   searchTerm: "",
   usuarioLogueado: null,
   isLoggedIn: false,
@@ -583,7 +606,7 @@ let appState = {
 // ICONOS SVG
 // ============================================
 const icons = {
-  car: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>',
+    car: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>',
   users:
     '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
   building:
@@ -598,13 +621,13 @@ const icons = {
     '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
   video:
     '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>',
-  plus: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+    plus: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
   trash:
     '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
-  eye: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
-  edit: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
-  save: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>',
-  x: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    eye: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+    edit: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+    save: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>',
+    x: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
   arrowLeft:
     '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
   search:
@@ -790,7 +813,7 @@ function generateId(array) {
 }
 
 function getStatusBadgeClass(estado) {
-  const statusMap = {
+    const statusMap = {
     "En reparación": "badge-warning",
     Finalizado: "badge-success",
     "Esperando aprobación": "badge-info",
@@ -804,7 +827,7 @@ function getStatusBadgeClass(estado) {
 }
 
 function getTipoBadgeClass(tipo) {
-  const tipoMap = {
+    const tipoMap = {
     material: "badge-purple",
     mano_obra: "badge-cyan",
     repuesto: "badge-orange",
@@ -815,14 +838,14 @@ function getTipoBadgeClass(tipo) {
 }
 
 function getTipoLabel(tipo) {
-  const labels = {
+    const labels = {
     material: "Material",
     mano_obra: "Mano de Obra",
     repuesto: "Repuesto",
     tft: "TFT (Trabajos Fuera del Taller)",
     insumos: "Insumos",
-  };
-  return labels[tipo] || tipo;
+    };
+    return labels[tipo] || tipo;
 }
 
 // ============================================
@@ -1105,6 +1128,11 @@ function downloadProformaExcel(proformaId) {
 
   XLSX.utils.book_append_sheet(wb, ws, "Proforma");
   XLSX.writeFile(wb, `Proforma_${proforma.numero}.xlsx`);
+  
+  // FLUJO AUTOMÁTICO: Al descargar proforma, cambiar estado a "Enviado a Seguro"
+  if (proforma.estado === PROFORMA_ESTADOS.PENDIENTE) {
+    changeEstadoProforma(proformaId, PROFORMA_ESTADOS.ENVIADO_SEGURO);
+  }
 }
 
 function downloadProformaPDF(proformaId) {
@@ -1167,6 +1195,11 @@ function downloadProformaPDF(proformaId) {
   }
 
   doc.save(`Proforma_${proforma.numero}.pdf`);
+  
+  // FLUJO AUTOMÁTICO: Al descargar proforma, cambiar estado a "Enviado a Seguro"
+  if (proforma.estado === PROFORMA_ESTADOS.PENDIENTE) {
+    changeEstadoProforma(proformaId, PROFORMA_ESTADOS.ENVIADO_SEGURO);
+  }
 }
 
 function downloadOrdenCompraExcel(gastoId) {
@@ -1238,34 +1271,67 @@ function downloadOrdenCompraPDF(gastoId) {
 const etapasProceso = [
   { id: "recepcion", nombre: "Recepción", icon: icons.car, color: "#3b82f6" },
   {
-    id: "proforma",
-    nombre: "Proforma",
+    id: "en_proforma",
+    nombre: "En Proforma",
     icon: icons.fileText,
     color: "#f59e0b",
   },
   {
-    id: "orden_reparacion",
-    nombre: "Orden de Trabajo",
+    id: "esperando_seguro",
+    nombre: "Esperando Seguro",
+    icon: icons.clock,
+    color: "#f97316",
+  },
+  {
+    id: "orden_generada",
+    nombre: "Orden Generada",
     icon: icons.package,
     color: "#10b981",
   },
   {
-    id: "enderezado",
+    id: "en_reparacion",
     nombre: "En Reparación",
     icon: icons.edit,
     color: "#ef4444",
   },
-  { id: "salida", nombre: "Salida", icon: icons.check, color: "#22c55e" },
+  {
+    id: "control_calidad",
+    nombre: "Control de Calidad",
+    icon: icons.checkCircle,
+    color: "#8b5cf6",
+  },
+  {
+    id: "listo_entrega",
+    nombre: "Listo para Entrega",
+    icon: icons.check,
+    color: "#22c55e",
+  },
+  {
+    id: "facturado",
+    nombre: "Facturado",
+    icon: icons.dollar,
+    color: "#06b6d4",
+  },
+  {
+    id: "entregado",
+    nombre: "Entregado",
+    icon: icons.checkCircle,
+    color: "#10b981",
+  },
 ];
 
 function getEtapaFromEstado(estado) {
   const estadoMap = {
-    Ingresado: "recepcion",
-    "Esperando aprobación": "proforma",
-    "Enviada al seguro": "proforma",
-    "Procesada por seguro": "ajuste",
-    "Aprobada - Orden de trabajo": "orden_reparacion",
-    "En reparación": "enderezado",
+    [VEHICULO_ESTADOS.RECEPCION]: "recepcion",
+    [VEHICULO_ESTADOS.EN_PROFORMA]: "en_proforma",
+    [VEHICULO_ESTADOS.ESPERANDO_SEGURO]: "esperando_seguro",
+    [VEHICULO_ESTADOS.ORDEN_GENERADA]: "orden_generada",
+    [VEHICULO_ESTADOS.EN_REPARACION]: "en_reparacion",
+    [VEHICULO_ESTADOS.CONTROL_CALIDAD]: "control_calidad",
+    [VEHICULO_ESTADOS.LISTO_ENTREGA]: "listo_entrega",
+    [VEHICULO_ESTADOS.FACTURADO]: "facturado",
+    [VEHICULO_ESTADOS.ENTREGADO]: "entregado",
+    [VEHICULO_ESTADOS.NEGADO]: "negado",
     Finalizado: "salida",
   };
   return estadoMap[estado] || "recepcion";
@@ -1284,12 +1350,12 @@ function getVehiculosByEtapa(etapaId) {
 function getStats() {
   const vehicles =
     appState.selectedSucursal === "Todas"
-      ? appState.data.vehicles
+        ? appState.data.vehicles 
       : appState.data.vehicles.filter(
           (v) => v.sucursal === appState.selectedSucursal,
         );
-
-  const totalVehiculos = vehicles.length;
+    
+    const totalVehiculos = vehicles.length;
   const enReparacion = vehicles.filter(
     (v) => v.estado === "En reparación",
   ).length;
@@ -1298,8 +1364,8 @@ function getStats() {
   ).length;
   const finalizados = vehicles.filter((v) => v.estado === "Finalizado").length;
 
-  let ingresoTotal = 0;
-  let gastoTotal = 0;
+    let ingresoTotal = 0;
+    let gastoTotal = 0;
 
   vehicles.forEach((v) => {
     const proformasAprobadas = appState.data.proformas.filter(
@@ -1326,19 +1392,19 @@ function getStats() {
 function getBalanceByVehicle(vehiculoId) {
   const proformasAprobadas = appState.data.proformas.filter(
     (p) =>
-      p.vehiculoId === vehiculoId &&
+        p.vehiculoId === vehiculoId && 
       (p.version === "ajustada" ||
         (p.version === "original" &&
           p.estado === "Aprobada - Orden de trabajo")),
-  );
-  const ingresos = proformasAprobadas.reduce((sum, p) => sum + p.total, 0);
-
+    );
+    const ingresos = proformasAprobadas.reduce((sum, p) => sum + p.total, 0);
+    
   const gastosVehiculo = appState.data.gastos.filter(
     (g) => g.vehiculoId === vehiculoId,
   );
-  const gastos = gastosVehiculo.reduce((sum, g) => sum + g.monto, 0);
-
-  return { ingresos, gastos, balance: ingresos - gastos };
+    const gastos = gastosVehiculo.reduce((sum, g) => sum + g.monto, 0);
+    
+    return { ingresos, gastos, balance: ingresos - gastos };
 }
 
 function getSucursalStats(sucursal) {
@@ -1348,18 +1414,18 @@ function getSucursalStats(sucursal) {
   const enReparacion = vehicles.filter(
     (v) => v.estado === "En reparación",
   ).length;
-  return { total: vehicles.length, enReparacion };
+    return { total: vehicles.length, enReparacion };
 }
 
 // ============================================
 // RENDERIZADO DE VISTAS
 // ============================================
 function renderDashboard() {
-  const stats = getStats();
+    const stats = getStats();
   const sucursales = ["Quito Norte", "Quito Sur", "Guayaquil"];
-  const recentVehicles = [...appState.data.vehicles].reverse().slice(0, 5);
+    const recentVehicles = [...appState.data.vehicles].reverse().slice(0, 5);
 
-  return `
+    return `
         <div class="fade-in">
             <div class="page-header">
                 <h2 class="page-title">Dashboard</h2>
@@ -1479,23 +1545,23 @@ function renderVehicles() {
   } else {
     // Sin filtros avanzados, usar filtrado por sucursal y búsqueda simple
     vehicles = appState.selectedSucursal === "Todas"
-      ? appState.data.vehicles
+        ? appState.data.vehicles 
       : appState.data.vehicles.filter(
           (v) => v.sucursal === appState.selectedSucursal,
         );
 
     // Aplicar búsqueda simple si existe
     if (appState.searchTerm) {
-      const term = appState.searchTerm.toLowerCase();
+        const term = appState.searchTerm.toLowerCase();
       vehicles = vehicles.filter(
         (v) =>
-          v.placa.toLowerCase().includes(term) ||
+            v.placa.toLowerCase().includes(term) || 
           v.cliente.nombre.toLowerCase().includes(term),
-      );
+        );
     }
-  }
+    }
 
-  return `
+    return `
         <div class="fade-in">
             <div class="page-header">
                 <h2 class="page-title">Vehículos</h2>
@@ -1532,10 +1598,16 @@ function renderVehicles() {
                                     </div>
                                 </div>
                                 <select class="form-select status-select" style="padding: 4px 8px; font-size: 0.75rem; background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: var(--radius-sm);" onchange="changeEstadoVehiculo(${vehicle.id}, this.value)">
-                                    <option value="Ingresado" ${vehicle.estado === "Ingresado" ? "selected" : ""}>Ingresado</option>
-                                    <option value="Esperando aprobación" ${vehicle.estado === "Esperando aprobación" ? "selected" : ""}>Esperando aprobación</option>
-                                    <option value="En reparación" ${vehicle.estado === "En reparación" ? "selected" : ""}>En reparación</option>
-                                    <option value="Finalizado" ${vehicle.estado === "Finalizado" ? "selected" : ""}>Finalizado</option>
+                                    <option value="${VEHICULO_ESTADOS.RECEPCION}" ${vehicle.estado === VEHICULO_ESTADOS.RECEPCION ? "selected" : ""}>${VEHICULO_ESTADOS.RECEPCION}</option>
+                                    <option value="${VEHICULO_ESTADOS.EN_PROFORMA}" ${vehicle.estado === VEHICULO_ESTADOS.EN_PROFORMA ? "selected" : ""}>${VEHICULO_ESTADOS.EN_PROFORMA}</option>
+                                    <option value="${VEHICULO_ESTADOS.ESPERANDO_SEGURO}" ${vehicle.estado === VEHICULO_ESTADOS.ESPERANDO_SEGURO ? "selected" : ""}>${VEHICULO_ESTADOS.ESPERANDO_SEGURO}</option>
+                                    <option value="${VEHICULO_ESTADOS.ORDEN_GENERADA}" ${vehicle.estado === VEHICULO_ESTADOS.ORDEN_GENERADA ? "selected" : ""}>${VEHICULO_ESTADOS.ORDEN_GENERADA}</option>
+                                    <option value="${VEHICULO_ESTADOS.EN_REPARACION}" ${vehicle.estado === VEHICULO_ESTADOS.EN_REPARACION ? "selected" : ""}>${VEHICULO_ESTADOS.EN_REPARACION}</option>
+                                    <option value="${VEHICULO_ESTADOS.CONTROL_CALIDAD}" ${vehicle.estado === VEHICULO_ESTADOS.CONTROL_CALIDAD ? "selected" : ""}>${VEHICULO_ESTADOS.CONTROL_CALIDAD}</option>
+                                    <option value="${VEHICULO_ESTADOS.LISTO_ENTREGA}" ${vehicle.estado === VEHICULO_ESTADOS.LISTO_ENTREGA ? "selected" : ""}>${VEHICULO_ESTADOS.LISTO_ENTREGA}</option>
+                                    <option value="${VEHICULO_ESTADOS.FACTURADO}" ${vehicle.estado === VEHICULO_ESTADOS.FACTURADO ? "selected" : ""}>${VEHICULO_ESTADOS.FACTURADO}</option>
+                                    <option value="${VEHICULO_ESTADOS.ENTREGADO}" ${vehicle.estado === VEHICULO_ESTADOS.ENTREGADO ? "selected" : ""}>${VEHICULO_ESTADOS.ENTREGADO}</option>
+                                    <option value="${VEHICULO_ESTADOS.NEGADO}" ${vehicle.estado === VEHICULO_ESTADOS.NEGADO ? "selected" : ""}>${VEHICULO_ESTADOS.NEGADO}</option>
                                 </select>
                             </div>
 
@@ -1590,10 +1662,10 @@ function renderVehicles() {
 }
 
 function renderVehicleDetail() {
-  const vehicle = appState.selectedVehicle;
+    const vehicle = appState.selectedVehicle;
   if (!vehicle) return "";
 
-  const balance = getBalanceByVehicle(vehicle.id);
+    const balance = getBalanceByVehicle(vehicle.id);
   const vehicleProformas = appState.data.proformas.filter(
     (p) => p.vehiculoId === vehicle.id,
   );
@@ -1601,7 +1673,7 @@ function renderVehicleDetail() {
     (g) => g.vehiculoId === vehicle.id,
   );
 
-  return `
+    return `
         <div class="fade-in">
             <a class="back-link" onclick="navigateTo('vehicles')">
                 ${icons.arrowLeft} Volver a vehículos
@@ -1615,10 +1687,16 @@ function renderVehicleDetail() {
                             <h2>${vehicle.placa}</h2>
                             <p>${vehicle.marca} ${vehicle.modelo} ${vehicle.anio} - ${vehicle.color}</p>
                             <select class="form-select status-select" style="margin-top: 12px; width: auto; display: inline-block;" onchange="changeEstadoVehiculo(${vehicle.id}, this.value)">
-                                <option value="Ingresado" ${vehicle.estado === "Ingresado" ? "selected" : ""}>Ingresado</option>
-                                <option value="Esperando aprobación" ${vehicle.estado === "Esperando aprobación" ? "selected" : ""}>Esperando aprobación</option>
-                                <option value="En reparación" ${vehicle.estado === "En reparación" ? "selected" : ""}>En reparación</option>
-                                <option value="Finalizado" ${vehicle.estado === "Finalizado" ? "selected" : ""}>Finalizado</option>
+                                <option value="${VEHICULO_ESTADOS.RECEPCION}" ${vehicle.estado === VEHICULO_ESTADOS.RECEPCION ? "selected" : ""}>${VEHICULO_ESTADOS.RECEPCION}</option>
+                                <option value="${VEHICULO_ESTADOS.EN_PROFORMA}" ${vehicle.estado === VEHICULO_ESTADOS.EN_PROFORMA ? "selected" : ""}>${VEHICULO_ESTADOS.EN_PROFORMA}</option>
+                                <option value="${VEHICULO_ESTADOS.ESPERANDO_SEGURO}" ${vehicle.estado === VEHICULO_ESTADOS.ESPERANDO_SEGURO ? "selected" : ""}>${VEHICULO_ESTADOS.ESPERANDO_SEGURO}</option>
+                                <option value="${VEHICULO_ESTADOS.ORDEN_GENERADA}" ${vehicle.estado === VEHICULO_ESTADOS.ORDEN_GENERADA ? "selected" : ""}>${VEHICULO_ESTADOS.ORDEN_GENERADA}</option>
+                                <option value="${VEHICULO_ESTADOS.EN_REPARACION}" ${vehicle.estado === VEHICULO_ESTADOS.EN_REPARACION ? "selected" : ""}>${VEHICULO_ESTADOS.EN_REPARACION}</option>
+                                <option value="${VEHICULO_ESTADOS.CONTROL_CALIDAD}" ${vehicle.estado === VEHICULO_ESTADOS.CONTROL_CALIDAD ? "selected" : ""}>${VEHICULO_ESTADOS.CONTROL_CALIDAD}</option>
+                                <option value="${VEHICULO_ESTADOS.LISTO_ENTREGA}" ${vehicle.estado === VEHICULO_ESTADOS.LISTO_ENTREGA ? "selected" : ""}>${VEHICULO_ESTADOS.LISTO_ENTREGA}</option>
+                                <option value="${VEHICULO_ESTADOS.FACTURADO}" ${vehicle.estado === VEHICULO_ESTADOS.FACTURADO ? "selected" : ""}>${VEHICULO_ESTADOS.FACTURADO}</option>
+                                <option value="${VEHICULO_ESTADOS.ENTREGADO}" ${vehicle.estado === VEHICULO_ESTADOS.ENTREGADO ? "selected" : ""}>${VEHICULO_ESTADOS.ENTREGADO}</option>
+                                <option value="${VEHICULO_ESTADOS.NEGADO}" ${vehicle.estado === VEHICULO_ESTADOS.NEGADO ? "selected" : ""}>${VEHICULO_ESTADOS.NEGADO}</option>
                             </select>
                         </div>
                     </div>
@@ -1759,7 +1837,7 @@ function renderVehicleDetail() {
                                 <span class="font-bold" style="font-size: 1.125rem;">${formatCurrency(proforma.total)}</span>
                                 ${
                                   proforma.version === "original" &&
-                                  proforma.estado !== "Procesada por seguro"
+                                  proforma.estado !== PROFORMA_ESTADOS.PROCESADO
                                     ? `
                                     <button class="btn btn-link" onclick="openOrdenTrabajoModal(${proforma.id})">Crear Orden de Trabajo</button>
                                 `
@@ -1817,7 +1895,7 @@ function renderProformas() {
     proformas = appState.data.proformas.filter((p) => p.version === "original");
   }
 
-  return `
+    return `
         <div class="fade-in">
             <div class="page-header">
                 <h2 class="page-title">Proformas</h2>
@@ -1852,10 +1930,10 @@ function renderProformas() {
                                     <td><span class="badge badge-info">Original</span></td>
                                     <td>
                                         <select class="form-select status-select" style="padding: 4px 8px; font-size: 0.75rem;" onchange="changeEstadoProforma(${proforma.id}, this.value)">
-                                            <option value="Pendiente" ${proforma.estado === "Pendiente" ? "selected" : ""}>Pendiente</option>
-                                            <option value="Enviada al seguro" ${proforma.estado === "Enviada al seguro" ? "selected" : ""}>Enviada al seguro</option>
-                                            <option value="Procesada por seguro" ${proforma.estado === "Procesada por seguro" ? "selected" : ""}>Procesada por seguro</option>
-                                            <option value="Rechazada" ${proforma.estado === "Rechazada" ? "selected" : ""}>Rechazada</option>
+                                            <option value="${PROFORMA_ESTADOS.PENDIENTE}" ${proforma.estado === PROFORMA_ESTADOS.PENDIENTE ? "selected" : ""}>${PROFORMA_ESTADOS.PENDIENTE}</option>
+                                            <option value="${PROFORMA_ESTADOS.ENVIADO_SEGURO}" ${proforma.estado === PROFORMA_ESTADOS.ENVIADO_SEGURO ? "selected" : ""}>${PROFORMA_ESTADOS.ENVIADO_SEGURO}</option>
+                                            <option value="${PROFORMA_ESTADOS.PROCESADO}" ${proforma.estado === PROFORMA_ESTADOS.PROCESADO ? "selected" : ""}>${PROFORMA_ESTADOS.PROCESADO}</option>
+                                            <option value="${PROFORMA_ESTADOS.RECHAZADO}" ${proforma.estado === PROFORMA_ESTADOS.RECHAZADO ? "selected" : ""}>${PROFORMA_ESTADOS.RECHAZADO}</option>
                                         </select>
                                     </td>
                                     <td class="text-right font-bold">${formatCurrency(proforma.total)}</td>
@@ -1864,8 +1942,7 @@ function renderProformas() {
                                         <button class="btn-icon" onclick="downloadProformaExcel(${proforma.id})" title="Descargar Excel">${icons.download}</button>
                                         <button class="btn-icon" onclick="downloadProformaPDF(${proforma.id})" title="Descargar PDF">${icons.file}</button>
                                         ${
-                                          proforma.estado !==
-                                          "Procesada por seguro"
+                                          proforma.estado !== PROFORMA_ESTADOS.PROCESADO
                                             ? `
                                             <button class="btn-icon" onclick="openOrdenTrabajoModal(${proforma.id})" title="Crear Orden de Trabajo">${icons.edit}</button>
                                         `
@@ -1895,7 +1972,7 @@ function renderOrdenes() {
     ordenes = appState.data.proformas.filter((p) => p.version === "ajustada");
   }
 
-  return `
+    return `
         <div class="fade-in">
             <div class="page-header">
                 <h2 class="page-title">Órdenes de Trabajo</h2>
@@ -1937,13 +2014,7 @@ function renderOrdenes() {
                                         <td class="text-muted">${orden.fecha}</td>
                                         <td class="text-muted">${orden.creadoPor?.nombre || "N/A"}</td>
                                         <td class="text-muted">${original?.numero || "-"}</td>
-                                        <td>
-                                            <select class="form-select status-select" style="padding: 4px 8px; font-size: 0.75rem;" onchange="changeEstadoOrden(${orden.id}, this.value)">
-                                                <option value="Aprobada - Orden de trabajo" ${orden.estado === "Aprobada - Orden de trabajo" ? "selected" : ""}>Aprobada</option>
-                                                <option value="En reparación" ${orden.estado === "En reparación" ? "selected" : ""}>En reparación</option>
-                                                <option value="Finalizado" ${orden.estado === "Finalizado" ? "selected" : ""}>Finalizado</option>
-                                            </select>
-                                        </td>
+                                        <td><span class="badge badge-success">Orden Generada</span></td>
                                         <td class="text-right text-muted">${original ? formatCurrency(original.total) : "-"}</td>
                                         <td class="text-right font-bold text-success">${formatCurrency(orden.total)}</td>
                                         <td class="text-right font-bold ${diferencia < 0 ? "text-danger" : "text-muted"}">
@@ -1967,7 +2038,7 @@ function renderOrdenes() {
 }
 
 function renderGastos() {
-  return `
+    return `
         <div class="fade-in">
             <div class="page-header">
                 <h2 class="page-title">Gastos y Órdenes de Compra</h2>
@@ -2030,7 +2101,7 @@ function renderKanban() {
           (v) => v.sucursal === appState.selectedSucursal,
         );
 
-  return `
+    return `
         <div class="fade-in">
             <div class="page-header">
                 <h2 class="page-title">Flujo de Trabajo</h2>
@@ -2051,9 +2122,9 @@ function renderKanban() {
                                 <div class="kanban-header-title">
                                     ${etapa.icon}
                                     <h3>${etapa.nombre}</h3>
-                                </div>
+                                    </div>
                                 <span class="kanban-count">${vehiculosEtapa.length}</span>
-                            </div>
+                                </div>
                             <div class="kanban-body" ondrop="dropVehicle(event)" ondragover="allowDrop(event)">
                                 ${vehiculosEtapa
                                   .map((vehicle) => {
@@ -2064,8 +2135,8 @@ function renderKanban() {
                                         <div class="kanban-card" draggable="true" ondragstart="dragVehicle(event, ${vehicle.id})" onclick="viewVehicleDetail(${vehicle.id})">
                                             <div class="kanban-card-header">
                                                 <span class="font-mono font-bold text-accent">${vehicle.placa}</span>
-                                                <span class="badge ${getStatusBadgeClass(vehicle.estado)}">${vehicle.estado}</span>
-                                            </div>
+                                <span class="badge ${getStatusBadgeClass(vehicle.estado)}">${vehicle.estado}</span>
+                            </div>
                                             <div class="kanban-card-body">
                                                 <p class="text-muted" style="font-size: 0.75rem;">${vehicle.marca} ${vehicle.modelo}</p>
                                                 <p class="text-muted" style="font-size: 0.75rem;">${vehicle.cliente.nombre}</p>
@@ -2077,12 +2148,12 @@ function renderKanban() {
                                                         <p class="font-bold ${balance.balance >= 0 ? "text-success" : "text-danger"}" style="font-size: 0.875rem;">
                                                             ${formatCurrency(balance.balance)}
                                                         </p>
-                                                    </div>
+                                </div>
                                                 `
                                                     : ""
                                                 }
-                                            </div>
-                                        </div>
+                                </div>
+                                </div>
                                     `;
                                   })
                                   .join("")}
@@ -2101,9 +2172,9 @@ function renderFacturas() {
     return appState.data.proformas.some(
       (p) => p.vehiculoId === v.id && p.version === "ajustada",
     );
-  });
+    });
 
-  return `
+    return `
         <div class="fade-in">
             <div class="page-header">
                 <h2 class="page-title">Facturación por Consolidado</h2>
@@ -2678,7 +2749,7 @@ function desactivarUsuario(usuarioId) {
 // MODALES
 // ============================================
 function renderNewVehicleModal() {
-  return `
+    return `
         <div class="modal-header">
             <div>
                 <h2>Registrar Nuevo Vehículo</h2>
@@ -2840,7 +2911,7 @@ function renderNewVehicleModal() {
                     </div>
                 </div>
                 <div class="file-upload-area" onclick="document.getElementById('fotosMultiples').click()" style="margin-top: 12px;">
-                    ${icons.upload}
+                        ${icons.upload}
                     <p>Arrastra o haz clic para agregar más fotos (máx. 15)</p>
                     <input type="file" id="fotosMultiples" accept="image/*" multiple style="display:none" onchange="handleFotosMultiples(this)">
                 </div>
@@ -2872,8 +2943,8 @@ function renderNewVehicleModal() {
 }
 
 function renderProformaModal() {
-  const vehicle = appState.selectedVehicle;
-  return `
+    const vehicle = appState.selectedVehicle;
+    return `
         <div class="modal-header">
             <div>
                 <h2>Nueva Proforma</h2>
@@ -2927,8 +2998,8 @@ function renderProformaModal() {
 }
 
 function renderOrdenTrabajoModal() {
-  const proforma = appState.selectedProforma;
-  return `
+    const proforma = appState.selectedProforma;
+    return `
         <div class="modal-header">
             <div>
                 <h2>Crear Orden de Trabajo</h2>
@@ -3011,8 +3082,8 @@ function renderOrdenTrabajoModal() {
 }
 
 function renderGastoModal() {
-  const vehicle = appState.selectedVehicle;
-  return `
+    const vehicle = appState.selectedVehicle;
+    return `
         <div class="modal-header">
             <div>
                 <h2>Registrar Gasto</h2>
@@ -3310,20 +3381,20 @@ function applySearchFilters() {
 }
 
 function navigateTo(view) {
-  appState.currentView = view;
-  appState.selectedVehicle = null;
-  appState.selectedProforma = null;
-  updateNavigation();
-  render();
+    appState.currentView = view;
+    appState.selectedVehicle = null;
+    appState.selectedProforma = null;
+    updateNavigation();
+    render();
 }
 
 function updateNavigation() {
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     btn.classList.remove("active");
-    if (btn.dataset.view === appState.currentView) {
+        if (btn.dataset.view === appState.currentView) {
       btn.classList.add("active");
-    }
-  });
+        }
+    });
 }
 
 function viewVehicleDetail(vehicleId) {
@@ -3331,31 +3402,31 @@ function viewVehicleDetail(vehicleId) {
     (v) => v.id === vehicleId,
   );
   appState.currentView = "vehicleDetail";
-  render();
+    render();
 }
 
 function openModal(type) {
   const modalOverlay = document.getElementById("modalOverlay");
   const modalContent = document.getElementById("modalContent");
-
+    
   switch (type) {
     case "newVehicle":
-      modalContent.innerHTML = renderNewVehicleModal();
-      break;
+            modalContent.innerHTML = renderNewVehicleModal();
+            break;
     case "newProforma":
-      modalContent.innerHTML = renderProformaModal();
+            modalContent.innerHTML = renderProformaModal();
       modalContent.classList.add("large");
-      break;
+            break;
     case "ordenTrabajo":
-      modalContent.innerHTML = renderOrdenTrabajoModal();
+            modalContent.innerHTML = renderOrdenTrabajoModal();
       modalContent.classList.add("large");
-      calculateProformaTotal();
-      break;
+            calculateProformaTotal();
+            break;
     case "newGasto":
-      modalContent.innerHTML = renderGastoModal();
-      break;
-  }
-
+            modalContent.innerHTML = renderGastoModal();
+            break;
+    }
+    
   modalOverlay.classList.add("active");
 }
 
@@ -3405,21 +3476,21 @@ function toggleGastoFields() {
   if (tipo === "mano_obra") {
     proveedorField.style.display = "none";
     trabajadorField.style.display = "block";
-  } else {
+    } else {
     proveedorField.style.display = "block";
     trabajadorField.style.display = "none";
-  }
+    }
 }
 
 function handleSearch(value) {
-  appState.searchTerm = value;
-  render();
+    appState.searchTerm = value;
+    render();
 }
 
 function filterBySucursal(sucursal) {
-  appState.selectedSucursal = sucursal;
+    appState.selectedSucursal = sucursal;
   document.getElementById("sucursalFilter").value = sucursal;
-  render();
+    render();
 }
 
 // ============================================
@@ -3428,27 +3499,27 @@ function filterBySucursal(sucursal) {
 let proformaItemCounter = 1;
 
 function addProformaItem() {
-  proformaItemCounter++;
+    proformaItemCounter++;
   const container = document.getElementById("proformaItems");
   const newItem = document.createElement("div");
   newItem.className = "proforma-item";
-  newItem.dataset.id = proformaItemCounter;
-  newItem.innerHTML = `
+    newItem.dataset.id = proformaItemCounter;
+    newItem.innerHTML = `
         <input type="text" class="form-input proforma-item-desc" placeholder="Descripción de la pieza o servicio">
         <input type="number" class="form-input proforma-item-qty" placeholder="Cant." value="1" min="1" onchange="updateProformaSubtotal(this)">
         <input type="number" class="form-input proforma-item-price" placeholder="Precio" value="0" min="0" onchange="updateProformaSubtotal(this)">
         <div class="proforma-item-subtotal">$0.00</div>
         <button class="btn-icon" onclick="removeProformaItem(this)">${icons.trash}</button>
     `;
-  container.appendChild(newItem);
+    container.appendChild(newItem);
 }
 
 function removeProformaItem(btn) {
   const items = document.querySelectorAll(".proforma-item");
-  if (items.length > 1) {
+    if (items.length > 1) {
     btn.closest(".proforma-item").remove();
-    calculateProformaTotal();
-  }
+        calculateProformaTotal();
+    }
 }
 
 function updateProformaSubtotal(input) {
@@ -3456,41 +3527,41 @@ function updateProformaSubtotal(input) {
   const qty = parseFloat(item.querySelector(".proforma-item-qty").value) || 0;
   const price =
     parseFloat(item.querySelector(".proforma-item-price").value) || 0;
-  const subtotal = qty * price;
+    const subtotal = qty * price;
   item.querySelector(".proforma-item-subtotal").textContent =
     formatCurrency(subtotal);
-  calculateProformaTotal();
+    calculateProformaTotal();
 }
 
 function calculateProformaTotal() {
-  let total = 0;
+    let total = 0;
   document.querySelectorAll(".proforma-item").forEach((item) => {
     const qty = parseFloat(item.querySelector(".proforma-item-qty").value) || 0;
     const price =
       parseFloat(item.querySelector(".proforma-item-price").value) || 0;
-    total += qty * price;
-  });
+        total += qty * price;
+    });
   document.getElementById("proformaTotal").textContent = formatCurrency(total);
 }
 
 function getProformaItems() {
-  const items = [];
+    const items = [];
   document.querySelectorAll(".proforma-item").forEach((item, index) => {
     const desc = item.querySelector(".proforma-item-desc").value;
     const qty = parseFloat(item.querySelector(".proforma-item-qty").value) || 0;
     const price =
       parseFloat(item.querySelector(".proforma-item-price").value) || 0;
-    if (desc && qty > 0) {
-      items.push({
-        id: index + 1,
-        descripcion: desc,
-        cantidad: qty,
-        precioUnitario: price,
+        if (desc && qty > 0) {
+            items.push({
+                id: index + 1,
+                descripcion: desc,
+                cantidad: qty,
+                precioUnitario: price,
         subtotal: qty * price,
-      });
-    }
-  });
-  return items;
+            });
+        }
+    });
+    return items;
 }
 
 // ============================================
@@ -3500,10 +3571,10 @@ function saveVehicle() {
   const placa = document.getElementById("v_placa").value.toUpperCase();
   const clienteNombre = document.getElementById("v_cliente_nombre").value;
 
-  if (!placa || !clienteNombre) {
+    if (!placa || !clienteNombre) {
     alert("Por favor complete los campos obligatorios");
-    return;
-  }
+        return;
+    }
 
   // Obtener partes afectadas
   const partesAfectadas = Array.from(
@@ -3517,18 +3588,18 @@ function saveVehicle() {
     document.querySelectorAll('input[name="bitacora"]:checked'),
   ).map((cb) => cb.id.replace("v_bitacora_", ""));
 
-  const newVehicle = {
-    id: generateId(appState.data.vehicles),
-    placa: placa,
+    const newVehicle = {
+        id: generateId(appState.data.vehicles),
+        placa: placa,
     marca: document.getElementById("v_marca").value,
     modelo: document.getElementById("v_modelo").value,
     anio: document.getElementById("v_anio").value,
     color: document.getElementById("v_color").value,
-    estado: "Ingresado",
+    estado: VEHICULO_ESTADOS.RECEPCION,
     sucursal: document.getElementById("v_sucursal").value,
     fechaIngreso: new Date().toISOString().split("T")[0],
-    cliente: {
-      nombre: clienteNombre,
+        cliente: {
+            nombre: clienteNombre,
       cedula: document.getElementById("v_cliente_cedula").value,
       telefono: document.getElementById("v_cliente_telefono").value,
       email: document.getElementById("v_cliente_email").value,
@@ -3550,74 +3621,79 @@ function saveVehicle() {
     fotos: uploadedFotos.map((f) => f.file),
     videos: uploadedVideos.map((v) => v.file),
     archivosSeguro: [],
-  };
+    };
 
-  appState.data.vehicles.push(newVehicle);
+    appState.data.vehicles.push(newVehicle);
+  
+  // El vehículo se crea en estado RECEPCION
+  // El usuario creará la proforma manualmente cuando lo necesite
+  
   uploadedFotos = [];
   uploadedVideos = [];
-  closeModal();
-  render();
+  saveData();
+    closeModal();
+    render();
 }
 
 function saveProforma() {
-  const items = getProformaItems();
-  if (items.length === 0) {
+    const items = getProformaItems();
+    if (items.length === 0) {
     alert("Agregue al menos un item a la proforma");
-    return;
-  }
+        return;
+    }
 
-  const total = items.reduce((sum, item) => sum + item.subtotal, 0);
-  const vehicle = appState.selectedVehicle;
+    const total = items.reduce((sum, item) => sum + item.subtotal, 0);
+    const vehicle = appState.selectedVehicle;
 
   const usuarioActual = appState.usuarioLogueado;
-  const newProforma = {
-    id: generateId(appState.data.proformas),
-    vehiculoId: vehicle.id,
-    placa: vehicle.placa,
+    const newProforma = {
+        id: generateId(appState.data.proformas),
+        vehiculoId: vehicle.id,
+        placa: vehicle.placa,
     numero: `PRO-${new Date().getFullYear()}-${String(appState.data.proformas.length + 1).padStart(3, "0")}`,
     fecha: new Date().toISOString().split("T")[0],
     version: "original",
-    estado: "Pendiente",
-    items: items,
-    total: total,
+    estado: PROFORMA_ESTADOS.PENDIENTE,
+        items: items,
+        total: total,
     observaciones: document.getElementById("proformaObservaciones").value,
     creadoPor: usuarioActual ? { nombre: usuarioActual.nombre, email: usuarioActual.email } : { nombre: "Sistema", email: "" },
     fechaCreacion: new Date().toISOString().split("T")[0],
-  };
+    };
 
-  appState.data.proformas.push(newProforma);
-  closeModal();
-  render();
+    appState.data.proformas.push(newProforma);
+    closeModal();
+    render();
 }
 
 function saveOrdenTrabajo() {
-  const items = getProformaItems();
-  if (items.length === 0) {
+    const items = getProformaItems();
+    if (items.length === 0) {
     alert("La orden de trabajo debe tener al menos un item");
-    return;
-  }
+        return;
+    }
 
-  const total = items.reduce((sum, item) => sum + item.subtotal, 0);
-  const originalProforma = appState.selectedProforma;
+    const total = items.reduce((sum, item) => sum + item.subtotal, 0);
+    const originalProforma = appState.selectedProforma;
 
   const usuarioActual = appState.usuarioLogueado;
-  const newOrden = {
-    id: generateId(appState.data.proformas),
-    vehiculoId: originalProforma.vehiculoId,
-    placa: originalProforma.placa,
-    numero: `${originalProforma.numero}-A`,
+    const newOrden = {
+        id: generateId(appState.data.proformas),
+        vehiculoId: originalProforma.vehiculoId,
+        placa: originalProforma.placa,
+        numero: `${originalProforma.numero}-A`,
     fecha: new Date().toISOString().split("T")[0],
     version: "ajustada",
     estado: "Aprobada - Orden de trabajo",
-    items: items,
-    total: total,
+        items: items,
+        total: total,
     observaciones: document.getElementById("proformaObservaciones").value,
     proformaOriginalId: originalProforma.id,
     creadoPor: usuarioActual ? { nombre: usuarioActual.nombre, email: usuarioActual.email } : { nombre: "Sistema", email: "" },
     fechaCreacion: new Date().toISOString().split("T")[0],
-  };
+    };
 
-  // Actualizar proforma original
+    // Actualizar proforma original
   const originalIndex = appState.data.proformas.findIndex(
     (p) => p.id === originalProforma.id,
   );
@@ -3636,9 +3712,9 @@ function saveOrdenTrabajo() {
     }),
   );
 
-  appState.data.proformas.push(newOrden);
-  closeModal();
-  render();
+    appState.data.proformas.push(newOrden);
+    closeModal();
+    render();
 }
 
 // ============================================
@@ -3652,20 +3728,11 @@ function changeEstadoProforma(proformaId, nuevoEstado) {
   }
 }
 
+// Las órdenes de trabajo no tienen estados, solo existencia
+// Esta función se mantiene por compatibilidad pero no hace nada
 function changeEstadoOrden(ordenId, nuevoEstado) {
-  const ordenIndex = appState.data.proformas.findIndex(p => p.id === ordenId);
-  if (ordenIndex !== -1) {
-    appState.data.proformas[ordenIndex].estado = nuevoEstado;
-    // Si se cambia a "Finalizado", actualizar el vehículo también
-    if (nuevoEstado === "Finalizado") {
-      const orden = appState.data.proformas[ordenIndex];
-      const vehicleIndex = appState.data.vehicles.findIndex(v => v.id === orden.vehiculoId);
-      if (vehicleIndex !== -1) {
-        appState.data.vehicles[vehicleIndex].estado = "Finalizado";
-      }
-    }
-    render();
-  }
+  // Las órdenes de trabajo no tienen estados
+  // El estado del vehículo se maneja directamente
 }
 
 function changeEstadoVehiculo(vehiculoId, nuevoEstado) {
@@ -3679,23 +3746,23 @@ function changeEstadoVehiculo(vehiculoId, nuevoEstado) {
 function saveGasto() {
   const concepto = document.getElementById("g_concepto").value;
   const monto = parseFloat(document.getElementById("g_monto").value);
-
-  if (!concepto || !monto) {
+    
+    if (!concepto || !monto) {
     alert("Complete todos los campos");
-    return;
-  }
+        return;
+    }
 
-  const vehicle = appState.selectedVehicle;
+    const vehicle = appState.selectedVehicle;
   const tipo = document.getElementById("g_tipo").value;
 
-  const newGasto = {
-    id: generateId(appState.data.gastos),
-    vehiculoId: vehicle.id,
-    placa: vehicle.placa,
+    const newGasto = {
+        id: generateId(appState.data.gastos),
+        vehiculoId: vehicle.id,
+        placa: vehicle.placa,
     fecha: new Date().toISOString().split("T")[0],
-    concepto: concepto,
-    monto: monto,
-    tipo: tipo,
+        concepto: concepto,
+        monto: monto,
+        tipo: tipo,
     ordenCompra:
       document.getElementById("g_orden").value ||
       `OC-${String(appState.data.gastos.length + 1).padStart(3, "0")}`,
@@ -3703,11 +3770,11 @@ function saveGasto() {
       tipo !== "mano_obra" ? document.getElementById("g_proveedor").value : "",
     trabajador:
       tipo === "mano_obra" ? document.getElementById("g_trabajador").value : "",
-  };
+    };
 
-  appState.data.gastos.push(newGasto);
-  closeModal();
-  render();
+    appState.data.gastos.push(newGasto);
+    closeModal();
+    render();
 }
 
 // ============================================
@@ -3798,26 +3865,26 @@ function render() {
 
   switch (appState.currentView) {
     case "dashboard":
-      mainContent.innerHTML = renderDashboard();
-      break;
+            mainContent.innerHTML = renderDashboard();
+            break;
     case "vehicles":
-      mainContent.innerHTML = renderVehicles();
-      break;
+            mainContent.innerHTML = renderVehicles();
+            break;
     case "vehicleDetail":
-      mainContent.innerHTML = renderVehicleDetail();
-      break;
+            mainContent.innerHTML = renderVehicleDetail();
+            break;
     case "proformas":
-      mainContent.innerHTML = renderProformas();
-      break;
+            mainContent.innerHTML = renderProformas();
+            break;
     case "ordenes":
-      mainContent.innerHTML = renderOrdenes();
-      break;
+            mainContent.innerHTML = renderOrdenes();
+            break;
     case "gastos":
-      mainContent.innerHTML = renderGastos();
-      break;
+            mainContent.innerHTML = renderGastos();
+            break;
     case "facturas":
-      mainContent.innerHTML = renderFacturas();
-      break;
+            mainContent.innerHTML = renderFacturas();
+            break;
     case "kanban":
       mainContent.innerHTML = renderKanban();
       break;
@@ -3943,23 +4010,26 @@ function dropVehicle(event) {
   const etapa = etapasProceso.find((e) => e.id === etapaId);
   if (!etapa) return;
 
-  // Mapear etapa a estado
+  // Mapear etapa a estado del vehículo
   const estadoMap = {
-    recepcion: "Ingresado",
-    proforma: "Esperando aprobación",
-    ajuste: "Procesada por seguro",
-    orden_reparacion: "Aprobada - Orden de trabajo",
-    enderezado: "En reparación",
-    pintura: "En reparación",
-    esperando_repuestos: "En reparación",
-    salida: "Finalizado",
+    recepcion: VEHICULO_ESTADOS.RECEPCION,
+    en_proforma: VEHICULO_ESTADOS.EN_PROFORMA,
+    esperando_seguro: VEHICULO_ESTADOS.ESPERANDO_SEGURO,
+    orden_generada: VEHICULO_ESTADOS.ORDEN_GENERADA,
+    en_reparacion: VEHICULO_ESTADOS.EN_REPARACION,
+    control_calidad: VEHICULO_ESTADOS.CONTROL_CALIDAD,
+    listo_entrega: VEHICULO_ESTADOS.LISTO_ENTREGA,
+    facturado: VEHICULO_ESTADOS.FACTURADO,
+    entregado: VEHICULO_ESTADOS.ENTREGADO,
+    negado: VEHICULO_ESTADOS.NEGADO,
   };
 
   const vehicleIndex = appState.data.vehicles.findIndex(
     (v) => v.id === vehicleId,
   );
   if (vehicleIndex !== -1) {
-    appState.data.vehicles[vehicleIndex].estado = estadoMap[etapaId];
+    appState.data.vehicles[vehicleIndex].estado = estadoMap[etapaId] || VEHICULO_ESTADOS.RECEPCION;
+    saveData();
     render();
   }
 }
@@ -4212,23 +4282,23 @@ document.addEventListener("DOMContentLoaded", () => {
   // Initial render (will show login screen)
   render();
 
-  // Event listeners para navegación
+    // Event listeners para navegación
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      navigateTo(btn.dataset.view);
+            navigateTo(btn.dataset.view);
+        });
     });
-  });
 
-  // Event listener para filtro de sucursal
+    // Event listener para filtro de sucursal
   document.getElementById("sucursalFilter").addEventListener("change", (e) => {
-    appState.selectedSucursal = e.target.value;
-    render();
-  });
+        appState.selectedSucursal = e.target.value;
+        render();
+    });
 
-  // Cerrar modal al hacer clic fuera
+    // Cerrar modal al hacer clic fuera
   document.getElementById("modalOverlay").addEventListener("click", (e) => {
     if (e.target.id === "modalOverlay") {
-      closeModal();
-    }
-  });
+            closeModal();
+        }
+    });
 });
