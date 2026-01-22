@@ -941,6 +941,7 @@ function generateInformeSucursal(sucursal, mes, anio) {
         utilidad: balance.balance,
       };
     }),
+    
     totales: {
       vehiculos_reparados: vehiculosSucursal.filter(
         (v) => v.estado === "Finalizado",
@@ -964,7 +965,7 @@ function generateInformeSucursal(sucursal, mes, anio) {
     },
   };
 
-  return informe;
+  return informe
 }
 
 function getAnalisisComercial(sucursal = "Todas") {
@@ -1129,11 +1130,40 @@ function downloadProformaExcel(proformaId) {
   XLSX.utils.book_append_sheet(wb, ws, "Proforma");
   XLSX.writeFile(wb, `Proforma_${proforma.numero}.xlsx`);
   
+  // NUEVO: Abrir Gmail en nueva pestaña
+  setTimeout(() => {
+    const emailSeguro = vehicle?.seguro?.telefonoSeguro || '';
+    const contactoSeguro = vehicle?.seguro?.contacto || '';
+    
+    const subject = `Proforma ${proforma.numero} - Vehículo ${proforma.placa} (Excel)`;
+    const body = 
+      `Estimado/a ${contactoSeguro},\n\n` +
+      `Adjunto encontrará la proforma ${proforma.numero} en formato Excel para el vehículo ${proforma.placa}.\n\n` +
+      `Detalles:\n` +
+      `- Cliente: ${vehicle?.cliente?.nombre || ''}\n` +
+      `- Vehículo: ${vehicle?.marca || ''} ${vehicle?.modelo || ''}\n` +
+      `- Total: ${formatCurrency(proforma.total)}\n\n` +
+      `Por favor, adjunte manualmente el archivo Excel descargado.\n\n` +
+      `Saludos cordiales,\n` +
+      `${appState.usuarioLogueado?.nombre || 'Collision Pro'}`;
+    
+    // Construir URL de Gmail
+    const gmailUrl = 
+      `https://mail.google.com/mail/?view=cm&fs=1` +
+      `&to=${encodeURIComponent(emailSeguro)}` +
+      `&su=${encodeURIComponent(subject)}` +
+      `&body=${encodeURIComponent(body)}`;
+    
+    // Abrir Gmail en nueva pestaña
+    window.open(gmailUrl, '_blank');
+  }, 500);
+  
   // FLUJO AUTOMÁTICO: Al descargar proforma, cambiar estado a "Enviado a Seguro"
   if (proforma.estado === PROFORMA_ESTADOS.PENDIENTE) {
     changeEstadoProforma(proformaId, PROFORMA_ESTADOS.ENVIADO_SEGURO);
   }
 }
+
 
 function downloadProformaPDF(proformaId) {
   const proforma = appState.data.proformas.find((p) => p.id === proformaId);
@@ -1194,8 +1224,48 @@ function downloadProformaPDF(proformaId) {
     doc.text(proforma.observaciones, 20, y);
   }
 
+  // Guardar el PDF primero
   doc.save(`Proforma_${proforma.numero}.pdf`);
-  
+
+  // NUEVO: Abrir Gmail directamente con datos pre-llenados
+  setTimeout(() => {
+    // Email predeterminado del seguro (puedes cambiarlo)
+    const emailSeguro = vehicle?.seguro?.contacto || 'seguros@example.com';
+    const contactoSeguro = vehicle?.seguro?.contacto || 'Estimado/a';
+    
+    const subject = `Proforma ${proforma.numero} - Vehículo ${proforma.placa}`;
+    const body = 
+      `Estimado/a ${contactoSeguro},\n\n` +
+      `Adjunto encontrará la proforma ${proforma.numero} para el vehículo ${proforma.placa}.\n\n` +
+      `Detalles:\n` +
+      `- Cliente: ${vehicle?.cliente?.nombre || ''}\n` +
+      `- Vehículo: ${vehicle?.marca || ''} ${vehicle?.modelo || ''} ${vehicle?.anio || ''}\n` +
+      `- Color: ${vehicle?.color || ''}\n` +
+      `- Total: ${formatCurrency(proforma.total)}\n\n` +
+      `Por favor, adjunte manualmente el archivo PDF que se descargó automáticamente.\n\n` +
+      `Quedamos atentos a su respuesta.\n\n` +
+      `Saludos cordiales,\n` +
+      `${appState.usuarioLogueado?.nombre || 'Collision Pro'}\n` +
+      `${appState.usuarioLogueado?.email || 'info@collisionpro.com'}`;
+
+    // Construir URL de Gmail
+    const gmailUrl = 
+      `https://mail.google.com/mail/?view=cm&fs=1` +
+      `&to=${encodeURIComponent(emailSeguro)}` +
+      `&su=${encodeURIComponent(subject)}` +
+      `&body=${encodeURIComponent(body)}`;
+
+    // Abrir Gmail en nueva pestaña
+    window.open(gmailUrl, '_blank');
+    
+    // Mostrar mensaje de confirmación
+    alert(
+      '✅ PDF descargado exitosamente!\n\n' +
+      '📧 Se abrió Gmail en una nueva pestaña.\n\n' +
+      '📎 Por favor, adjunte manualmente el archivo PDF descargado antes de enviar el correo.'
+    );
+  }, 500);
+
   // FLUJO AUTOMÁTICO: Al descargar proforma, cambiar estado a "Enviado a Seguro"
   if (proforma.estado === PROFORMA_ESTADOS.PENDIENTE) {
     changeEstadoProforma(proformaId, PROFORMA_ESTADOS.ENVIADO_SEGURO);
@@ -1533,7 +1603,7 @@ function hasActiveAdvancedFilters() {
   return appState.filteredVehicles !== null;
 }
 
-function renderVehicles() {
+/**function renderVehicles() {
   // Verificar si hay filtros avanzados activos
   const hasFilters = hasActiveAdvancedFilters();
   
@@ -1650,6 +1720,9 @@ function renderVehicles() {
                                 <button class="btn btn-link" onclick="openProformaModal(${vehicle.id})">
                                     ${icons.fileText} Nueva Proforma
                                 </button>
+                                <button class="btn btn-primary" onclick="sendEmailToClient(${vehicle.id})" style="margin-top: 8px; width: 100%;">
+                                    📧 Enviar correo al cliente
+                                </button>
                             </div>
                         </div>
                     `;
@@ -1659,8 +1732,449 @@ function renderVehicles() {
             `}
         </div>
     `;
+}*/
+
+function renderVehicles() {
+  const hasFilters = hasActiveAdvancedFilters();
+
+  let vehicles;
+  if (hasFilters) {
+    vehicles = appState.filteredVehicles || [];
+  } else {
+    vehicles =
+      appState.selectedSucursal === "Todas"
+        ? appState.data.vehicles
+        : appState.data.vehicles.filter(
+            (v) => v.sucursal === appState.selectedSucursal
+          );
+
+    if (appState.searchTerm) {
+      const term = appState.searchTerm.toLowerCase();
+      vehicles = vehicles.filter(
+        (v) =>
+          v.placa.toLowerCase().includes(term) ||
+          v.cliente.nombre.toLowerCase().includes(term)
+      );
+    }
+  }
+
+  return `
+    <div class="fade-in">
+      <div class="page-header">
+        <h2 class="page-title">Vehículos</h2>
+        <button class="btn btn-primary" onclick="openModal('newVehicle')">
+          ${icons.plus} Nuevo Vehículo
+        </button>
+      </div>
+
+      ${renderAdvancedSearch()}
+
+      <div class="search-bar">
+        ${icons.search}
+        <input
+          type="text"
+          placeholder="Buscar por placa o cliente..."
+          value="${appState.searchTerm}"
+          oninput="handleSearch(this.value)"
+        />
+      </div>
+
+      ${
+        vehicles.length === 0
+          ? `
+        <div class="empty-state" style="padding: 60px 20px; text-align: center;">
+          <p>No se encontraron vehículos</p>
+        </div>
+      `
+          : `
+        <div class="vehicles-grid">
+          ${vehicles
+            .map((vehicle) => {
+              const balance = getBalanceByVehicle(vehicle.id);
+
+              return `
+              <div class="vehicle-card">
+                <div class="vehicle-header">
+                  <div class="vehicle-info">
+                    <div class="vehicle-plate-icon">
+                      ${vehicle.placa.slice(0, 3)}
+                    </div>
+                    <div class="vehicle-details">
+                      <h3>${vehicle.placa}</h3>
+                      <p>${vehicle.marca} ${vehicle.modelo} ${vehicle.anio}</p>
+                    </div>
+                  </div>
+
+                  <!-- ESTADO SOLO LABEL -->
+                  <div class="vehicle-status">
+                    <span class="status-label">
+                      ${icons.settings} ${vehicle.estado}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="vehicle-meta">
+                  <div class="vehicle-meta-item">
+                    ${icons.users}
+                    <span>${vehicle.cliente.nombre}</span>
+                  </div>
+                  <div class="vehicle-meta-item">
+                    ${icons.building}
+                    <span>${vehicle.sucursal}</span>
+                  </div>
+                  <div class="vehicle-meta-item">
+                    ${icons.calendar}
+                    <span>${vehicle.fechaIngreso}</span>
+                  </div>
+                  <div class="vehicle-meta-item">
+                    ${icons.shield}
+                    <span class="${vehicle.tieneSeguro ? "text-success" : ""}">
+                      ${vehicle.tieneSeguro ? vehicle.seguro.nombre : "Sin seguro"}
+                    </span>
+                  </div>
+                </div>
+
+                ${
+                  balance.ingresos > 0
+                    ? `
+                    <div class="vehicle-balance">
+                      <div class="vehicle-balance-row">
+                        <span>Balance:</span>
+                        <span class="font-bold ${
+                          balance.balance >= 0
+                            ? "text-success"
+                            : "text-danger"
+                        }">
+                          ${formatCurrency(balance.balance)}
+                        </span>
+                      </div>
+                    </div>
+                  `
+                    : ""
+                }
+
+                <div class="vehicle-actions">
+                  <button class="btn btn-secondary" onclick="viewVehicleDetail(${vehicle.id})">
+                    ${icons.eye} Ver detalle
+                  </button>
+
+                  <button class="btn btn-link" onclick="openProformaModal(${vehicle.id})">
+                    ${icons.fileText} Nueva Proforma
+                  </button>
+
+                  <button
+                    class="btn btn-primary"
+                    onclick="sendEmailToClient(${vehicle.id})"
+                    style="margin-top: 8px; width: 100%;"
+                  >
+                    📧 Enviar correo al cliente
+                  </button>
+                </div>
+              </div>
+            `;
+            })
+            .join("")}
+        </div>
+      `}
+    </div>
+  `;
 }
 
+
+// ============================================
+// FUNCIONES PARA ENVIAR CORREO AL CLIENTE
+// ============================================
+function sendEmailToClient(vehicleId) {
+  const vehicle = appState.data.vehicles.find(v => v.id === vehicleId);
+  if (!vehicle) return;
+  
+  // Generar PDF primero
+  generateVehicleInfoPDF(vehicle);
+  
+  // Esperar un momento para que se genere el PDF
+  setTimeout(() => {
+    const emailCliente = vehicle.cliente.email || '';
+    const nombreCliente = vehicle.cliente.nombre || '';
+    
+    const subject = encodeURIComponent(`Información de su vehículo ${vehicle.placa} - Collision Pro`);
+    const body = encodeURIComponent(
+      `Estimado/a ${nombreCliente},\n\n` +
+      `Adjunto encontrará la información detallada de su vehículo:\n\n` +
+      `📋 DATOS DEL VEHÍCULO:\n` +
+      `- Placa: ${vehicle.placa}\n` +
+      `- Marca: ${vehicle.marca || 'N/A'}\n` +
+      `- Modelo: ${vehicle.modelo || 'N/A'}\n` +
+      `- Año: ${vehicle.anio || 'N/A'}\n` +
+      `- Color: ${vehicle.color || 'N/A'}\n` +
+      `- Estado actual: ${vehicle.estado}\n` +
+      `- Fecha de ingreso: ${vehicle.fechaIngreso}\n` +
+      `- Sucursal: ${vehicle.sucursal}\n\n` +
+      `🔧 DAÑOS REPORTADOS:\n` +
+      `${vehicle.descripcionDanios || 'No especificado'}\n\n` +
+      `${vehicle.tieneSeguro ? 
+        `🛡️ SEGURO:\n` +
+        `- Aseguradora: ${vehicle.seguro.nombre}\n` +
+        `- Póliza: ${vehicle.seguro.poliza}\n` +
+        `- Contacto: ${vehicle.seguro.contacto}\n\n` 
+        : '💰 CLIENTE PARTICULAR (Sin seguro)\n\n'
+      }` +
+      `📎 Por favor, adjunte manualmente el archivo PDF que se descargó automáticamente con toda la información detallada.\n\n` +
+      `Si tiene alguna pregunta o necesita información adicional, no dude en contactarnos.\n\n` +
+      `Saludos cordiales,\n` +
+      `${appState.usuarioLogueado?.nombre || 'Collision Pro'}\n` +
+      `${appState.usuarioLogueado?.email || 'info@collisionpro.com'}\n` +
+      `Sucursal ${vehicle.sucursal}`
+    );
+    
+    // Construir URL de Gmail
+    const gmailUrl = 
+      `https://mail.google.com/mail/?view=cm&fs=1` +
+      `&to=${encodeURIComponent(emailCliente)}` +
+      `&su=${subject}` +
+      `&body=${body}`;
+    
+    // Abrir Gmail en nueva pestaña
+    window.open(gmailUrl, '_blank');
+    
+    // Mostrar mensaje de confirmación
+    alert(
+      '✅ PDF generado exitosamente!\n\n' +
+      '📧 Se abrió Gmail en una nueva pestaña.\n\n' +
+      '📎 Por favor, adjunte manualmente el archivo PDF descargado antes de enviar el correo.'
+    );
+  }, 500);
+}
+function generateVehicleInfoPDF(vehicle) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  
+  // Encabezado
+  doc.setFontSize(20);
+  doc.setTextColor(41, 128, 185);
+  doc.text("COLLISION PRO", 105, 20, { align: "center" });
+  
+  doc.setFontSize(14);
+  doc.setTextColor(0, 0, 0);
+  doc.text("Información del Vehículo", 105, 30, { align: "center" });
+  
+  // Línea separadora
+  doc.setDrawColor(41, 128, 185);
+  doc.setLineWidth(0.5);
+  doc.line(20, 35, 190, 35);
+  
+  let y = 45;
+  
+  // DATOS DEL VEHÍCULO
+  doc.setFontSize(12);
+  doc.setTextColor(41, 128, 185);
+  doc.text("DATOS DEL VEHÍCULO", 20, y);
+  y += 7;
+  
+  doc.setFontSize(10);
+  doc.setTextColor(0, 0, 0);
+  doc.text(`Placa: ${vehicle.placa}`, 20, y);
+  doc.text(`Estado: ${vehicle.estado}`, 120, y);
+  y += 6;
+  doc.text(`Marca: ${vehicle.marca || 'N/A'}`, 20, y);
+  doc.text(`Modelo: ${vehicle.modelo || 'N/A'}`, 120, y);
+  y += 6;
+  doc.text(`Año: ${vehicle.anio || 'N/A'}`, 20, y);
+  doc.text(`Color: ${vehicle.color || 'N/A'}`, 120, y);
+  y += 6;
+  doc.text(`Sucursal: ${vehicle.sucursal}`, 20, y);
+  doc.text(`Fecha de ingreso: ${vehicle.fechaIngreso}`, 120, y);
+  y += 10;
+  
+  // DATOS DEL CLIENTE
+  doc.setFontSize(12);
+  doc.setTextColor(41, 128, 185);
+  doc.text("DATOS DEL CLIENTE", 20, y);
+  y += 7;
+  
+  doc.setFontSize(10);
+  doc.setTextColor(0, 0, 0);
+  doc.text(`Nombre: ${vehicle.cliente.nombre}`, 20, y);
+  y += 6;
+  doc.text(`Cédula/RUC: ${vehicle.cliente.cedula || 'N/A'}`, 20, y);
+  doc.text(`Teléfono: ${vehicle.cliente.telefono || 'N/A'}`, 120, y);
+  y += 6;
+  doc.text(`Email: ${vehicle.cliente.email || 'N/A'}`, 20, y);
+  y += 10;
+  
+  // DATOS DEL SEGURO
+  if (vehicle.tieneSeguro && vehicle.seguro) {
+    doc.setFontSize(12);
+    doc.setTextColor(41, 128, 185);
+    doc.text("DATOS DEL SEGURO", 20, y);
+    y += 7;
+    
+    doc.setFontSize(10);
+    doc.setTextColor(0, 0, 0);
+    doc.text(`Aseguradora: ${vehicle.seguro.nombre}`, 20, y);
+    y += 6;
+    doc.text(`No. Póliza: ${vehicle.seguro.poliza}`, 20, y);
+    y += 6;
+    doc.text(`Bróker: ${vehicle.seguro.broker || 'N/A'}`, 20, y);
+    y += 6;
+    doc.text(`Contacto: ${vehicle.seguro.contacto}`, 20, y);
+    doc.text(`Teléfono: ${vehicle.seguro.telefonoSeguro}`, 120, y);
+    y += 10;
+  } else {
+    doc.setFontSize(12);
+    doc.setTextColor(41, 128, 185);
+    doc.text("TIPO DE CLIENTE", 20, y);
+    y += 7;
+    
+    doc.setFontSize(10);
+    doc.setTextColor(0, 0, 0);
+    doc.text("Cliente Particular (Sin seguro)", 20, y);
+    y += 10;
+  }
+  
+  // DESCRIPCIÓN DE DAÑOS
+  doc.setFontSize(12);
+  doc.setTextColor(41, 128, 185);
+  doc.text("DESCRIPCIÓN DE DAÑOS", 20, y);
+  y += 7;
+  
+  doc.setFontSize(10);
+  doc.setTextColor(0, 0, 0);
+  const descripcionLines = doc.splitTextToSize(
+    vehicle.descripcionDanios || 'No especificado', 
+    170
+  );
+  doc.text(descripcionLines, 20, y);
+  y += descripcionLines.length * 6 + 4;
+  
+  // PARTES AFECTADAS
+  if (vehicle.partesAfectadas && vehicle.partesAfectadas.length > 0) {
+    doc.setFontSize(12);
+    doc.setTextColor(41, 128, 185);
+    doc.text("PARTES AFECTADAS", 20, y);
+    y += 7;
+    
+    doc.setFontSize(10);
+    doc.setTextColor(0, 0, 0);
+    const partesFormateadas = vehicle.partesAfectadas.map(p => 
+      p.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
+    );
+    partesFormateadas.forEach((parte, index) => {
+      if (y > 270) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.text(`• ${parte}`, 25, y);
+      y += 5;
+    });
+    y += 5;
+  }
+  
+  // BITÁCORA
+  if (vehicle.bitacora && vehicle.bitacora.length > 0) {
+    if (y > 250) {
+      doc.addPage();
+      y = 20;
+    }
+    
+    doc.setFontSize(12);
+    doc.setTextColor(41, 128, 185);
+    doc.text("BITÁCORA DE LLEGADA", 20, y);
+    y += 7;
+    
+    doc.setFontSize(10);
+    doc.setTextColor(0, 0, 0);
+    const bitacoraFormateada = vehicle.bitacora.map(b => 
+      b.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
+    );
+    bitacoraFormateada.forEach(item => {
+      if (y > 270) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.text(`✓ ${item}`, 25, y);
+      y += 5;
+    });
+    y += 5;
+  }
+  
+  // DETALLE ADICIONAL DE BITÁCORA
+  if (vehicle.bitacoraDetalle) {
+    if (y > 250) {
+      doc.addPage();
+      y = 20;
+    }
+    
+    doc.setFontSize(10);
+    doc.setTextColor(100, 100, 100);
+    doc.text("Detalle adicional:", 20, y);
+    y += 5;
+    doc.setTextColor(0, 0, 0);
+    const detalleLines = doc.splitTextToSize(vehicle.bitacoraDetalle, 170);
+    doc.text(detalleLines, 20, y);
+    y += detalleLines.length * 5 + 5;
+  }
+  
+  // EVIDENCIA MULTIMEDIA
+  if (y > 250) {
+    doc.addPage();
+    y = 20;
+  }
+  
+  doc.setFontSize(12);
+  doc.setTextColor(41, 128, 185);
+  doc.text("EVIDENCIA MULTIMEDIA", 20, y);
+  y += 7;
+  
+  doc.setFontSize(10);
+  doc.setTextColor(0, 0, 0);
+  doc.text(`Fotos adjuntas: ${vehicle.fotos?.length || 0}`, 20, y);
+  y += 6;
+  doc.text(`Videos adjuntos: ${vehicle.videos?.length || 0}`, 20, y);
+  y += 10;
+  
+  // BALANCE (si existe)
+  const balance = getBalanceByVehicle(vehicle.id);
+  if (balance.ingresos > 0 || balance.gastos > 0) {
+    if (y > 250) {
+      doc.addPage();
+      y = 20;
+    }
+    
+    doc.setFontSize(12);
+    doc.setTextColor(41, 128, 185);
+    doc.text("ESTADO FINANCIERO", 20, y);
+    y += 7;
+    
+    doc.setFontSize(10);
+    doc.setTextColor(0, 0, 0);
+    doc.text(`Ingresos aprobados: ${formatCurrency(balance.ingresos)}`, 20, y);
+    y += 6;
+    doc.text(`Gastos incurridos: ${formatCurrency(balance.gastos)}`, 20, y);
+    y += 6;
+    
+    doc.setFontSize(11);
+    if (balance.balance >= 0) {
+      doc.setTextColor(34, 139, 34);
+    } else {
+      doc.setTextColor(220, 20, 60);
+    }
+    doc.text(`Balance: ${formatCurrency(balance.balance)}`, 20, y);
+  }
+  
+  // Pie de página
+  doc.setFontSize(8);
+  doc.setTextColor(128, 128, 128);
+  doc.text(
+    `Documento generado el ${new Date().toLocaleDateString('es-EC')} por ${appState.usuarioLogueado?.nombre || 'Sistema'}`,
+    105,
+    285,
+    { align: "center" }
+  );
+  
+  // Guardar el PDF
+  doc.save(`Vehiculo_${vehicle.placa}_Info.pdf`);
+}
+/****************************************** */
 function renderVehicleDetail() {
     const vehicle = appState.selectedVehicle;
   if (!vehicle) return "";
@@ -2250,7 +2764,7 @@ function renderFacturas() {
 // ============================================
 // NUEVA VISTA: INFORMES POR SUCURSAL (PUNTO 8)
 // ============================================
-function renderInformes() {
+/**function renderInformes() {
   const sucursales = ["Quito Norte", "Quito Sur", "Guayaquil"];
   const mesActual = new Date().getMonth() + 1;
   const anioActual = new Date().getFullYear();
@@ -2392,6 +2906,203 @@ function renderInformes() {
             </div>
         </div>
     `;
+}**/
+
+function renderInformes() {
+  const sucursales = ["Quito Norte", "Quito Sur", "Guayaquil"];
+  const mesActual = new Date().getMonth() + 1;
+  const anioActual = new Date().getFullYear();
+
+  return `
+        <div class="fade-in">
+            <div class="page-header">
+                <h2 class="page-title">Informes de Ventas por Sucursal</h2>
+                <button class="btn btn-primary" onclick="downloadInformesExcel()">
+                    ${icons.download} Descargar Todos
+                </button>
+            </div>
+
+            ${renderAdvancedSearch1()}
+
+            <!-- ============================================ -->
+            <!-- DETALLE POR SUCURSAL -->
+            <!-- Tabla detallada con información de cada vehículo -->
+            <!-- ============================================ -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Detalle por Sucursal - ${mesActual}/${anioActual}</h3>
+                </div>
+                <div class="card-body">
+                    ${sucursales
+                      .map((sucursal) => {
+                        // Generar informe completo de la sucursal
+                        const informe = generateInformeSucursal(
+                          sucursal,
+                          mesActual,
+                          anioActual,
+                        );
+                        const totales = informe.totales;
+
+                        return `
+                            <div style="margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border-color);">
+                                <h4 class="section-title" style="margin-bottom: 12px;">${sucursal}</h4>
+                                
+                                <!-- Tabla de vehículos por sucursal -->
+                                <div class="table-container">
+                                    <table class="table" style="font-size: 0.875rem;">
+                                        <thead>
+                                            <tr>
+                                                <th>Placa</th>
+                                                <th>Cliente</th>
+                                                <th>Seguro / Bróker</th>
+                                                <th>M.O. Vendida</th> <!-- Mano de Obra -->
+                                                <th>Repuestos</th>
+                                                <th>TFT</th> <!-- Trabajos Fuera del Taller -->
+                                                <th class="text-right">Utilidad</th>
+                                                <th class="text-center">Acciones</th> <!-- Columna para botón Excel -->
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${informe.vehiculos
+                                              .map(
+                                                (v) => `
+                                                <tr>
+                                                    <!-- Placa del vehículo -->
+                                                    <td class="font-mono font-bold">${v.placa}</td>
+                                                    
+                                                    <!-- Nombre del cliente -->
+                                                    <td>${v.cliente}</td>
+                                                    
+                                                    <!-- Bróker o Seguro (prioridad al bróker) -->
+                                                    <td><span class="text-muted" style="font-size: 0.75rem;">${v.broker !== "N/A" ? v.broker : v.seguro}</span></td>
+                                                    
+                                                    <!-- Mano de Obra vendida -->
+                                                    <td>${formatCurrency(v.mano_obra_vendida)}</td>
+                                                    
+                                                    <!-- Repuestos vendidos -->
+                                                    <td>${formatCurrency(v.repuestos_vendidos)}</td>
+                                                    
+                                                    <!-- Trabajos Fuera del Taller -->
+                                                    <td>${formatCurrency(v.tft_vendido)}</td>
+                                                    
+                                                    <!-- Utilidad (verde si positivo, rojo si negativo) -->
+                                                    <td class="text-right ${v.utilidad >= 0 ? "text-success" : "text-danger"} font-bold">${formatCurrency(v.utilidad)}</td>
+                                                    
+                                                    <!-- Botón para descargar Excel individual del vehículo -->
+                                                    <td class="text-center">
+                                                        <button class="btn btn-sm btn-link" onclick="downloadVehiculoExcel('${v.placa}')" title="Descargar Excel de este vehículo">
+                                                            ${icons.download}
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            `,
+                                              )
+                                              .join("")}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <!-- ============================================ -->
+                                <!-- TOTALES POR SUCURSAL -->
+                                <!-- Grid con resumen de reparados, ingresos, gastos y utilidad -->
+                                <!-- ============================================ -->
+                                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px;">
+                                    <!-- Vehículos reparados -->
+                                    <div style="padding: 12px; background: var(--bg-secondary); border-radius: 6px; text-align: center;">
+                                        <p style="font-size: 0.75rem; color: var(--text-secondary);">Reparados</p>
+                                        <p class="font-bold text-success">${totales.vehiculos_reparados}</p>
+                                    </div>
+                                    
+                                    <!-- Ingresos totales -->
+                                    <div style="padding: 12px; background: var(--bg-secondary); border-radius: 6px; text-align: center;">
+                                        <p style="font-size: 0.75rem; color: var(--text-secondary);">Ingresos</p>
+                                        <p class="font-bold text-success">${formatCurrency(totales.ingresos_total)}</p>
+                                    </div>
+                                    
+                                    <!-- Gastos totales -->
+                                    <div style="padding: 12px; background: var(--bg-secondary); border-radius: 6px; text-align: center;">
+                                        <p style="font-size: 0.75rem; color: var(--text-secondary);">Gastos</p>
+                                        <p class="font-bold text-danger">${formatCurrency(totales.gastos_total)}</p>
+                                    </div>
+                                    
+                                    <!-- Utilidad neta -->
+                                    <div style="padding: 12px; background: var(--bg-secondary); border-radius: 6px; text-align: center;">
+                                        <p style="font-size: 0.75rem; color: var(--text-secondary);">Utilidad</p>
+                                        <p class="font-bold ${totales.utilidad_total >= 0 ? "text-success" : "text-danger"}">${formatCurrency(totales.utilidad_total)}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                      })
+                      .join("")}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// FUNCIÓN PARA DESCARGAR EXCEL DE UN VEHÍCULO INDIVIDUAL
+
+function downloadVehiculoExcel(placa) {
+  // Buscar el vehículo por placa
+  const vehiculo = appState.data.vehicles.find(v => v.placa === placa);
+  if (!vehiculo) {
+    alert('Vehículo no encontrado');
+    return;
+  }
+
+  // Obtener balance del vehículo
+  const balance = getBalanceDetallado(vehiculo.id);
+  
+  // Crear datos para Excel
+  const data = [
+    ['INFORME DETALLADO DEL VEHÍCULO'],
+    ['Placa:', vehiculo.placa],
+    ['Cliente:', vehiculo.cliente.nombre],
+    ['Vehículo:', `${vehiculo.marca} ${vehiculo.modelo} ${vehiculo.anio}`],
+    ['Color:', vehiculo.color],
+    ['Sucursal:', vehiculo.sucursal],
+    ['Estado:', vehiculo.estado],
+    ['Fecha Ingreso:', vehiculo.fechaIngreso],
+    [''],
+    ['INFORMACIÓN DEL SEGURO'],
+    ['Aseguradora:', vehiculo.tieneSeguro ? vehiculo.seguro.nombre : 'Cliente Particular'],
+    ['Bróker:', vehiculo.tieneSeguro && vehiculo.seguro.broker ? vehiculo.seguro.broker : 'N/A'],
+    ['Póliza:', vehiculo.tieneSeguro ? vehiculo.seguro.poliza : 'N/A'],
+    [''],
+    ['DETALLE DE GASTOS'],
+    ['Categoría', 'Concepto', 'Monto'],
+  ];
+
+  // Agregar gastos por categoría
+  balance.detalleGastos.forEach(categoria => {
+    data.push([categoria.categoria, '', formatCurrency(categoria.total)]);
+    categoria.items.forEach(item => {
+      data.push(['', item.concepto, formatCurrency(item.monto)]);
+    });
+  });
+
+  data.push(['']);
+  data.push(['RESUMEN FINANCIERO']);
+  data.push(['Ingresos Cobrados:', formatCurrency(balance.ingresosCobrados)]);
+  data.push(['Gastos Totales:', formatCurrency(balance.totalGastos)]);
+  data.push(['Utilidad Neta:', formatCurrency(balance.balance)]);
+  data.push(['Margen:', `${balance.margen}%`]);
+  data.push(['Estado:', balance.estado_rentabilidad]);
+
+  // Crear workbook
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(data);
+
+  // Ajustar anchos de columna
+  ws['!cols'] = [
+    { wch: 25 },
+    { wch: 40 },
+    { wch: 15 }
+  ];
+
+  XLSX.utils.book_append_sheet(wb, ws, `Vehículo ${placa}`);
+  XLSX.writeFile(wb, `Vehiculo_${placa}_Detalle.xlsx`);
 }
 
 // ============================================
@@ -2537,7 +3248,7 @@ function renderAnalisisComercialView() {
 // ============================================
 // NUEVA VISTA: DIAGNÓSTICO GASTOS VS INGRESOS (PUNTO 11)
 // ============================================
-function renderDiagnosticoView() {
+/*function renderDiagnosticoView() {
   const sucursal =
     appState.selectedSucursal === "Todas"
       ? appState.data.vehicles
@@ -2630,6 +3341,175 @@ function renderDiagnosticoView() {
             </div>
         </div>
     `;
+}**/
+function renderDiagnosticoView() {
+
+  // =========================
+  // VEHÍCULOS POR SUCURSAL
+  // =========================
+  const vehiculos =
+    appState.selectedSucursal === "Todas"
+      ? appState.data.vehicles
+      : appState.data.vehicles.filter(
+          (v) => v.sucursal === appState.selectedSucursal
+        );
+
+  // =========================
+  // ANÁLISIS COMERCIAL
+  // =========================
+  const sucursalAnalisis =
+    appState.selectedSucursal === "Todas"
+      ? "Todas"
+      : appState.selectedSucursal;
+
+  const analisis = getAnalisisComercial(sucursalAnalisis);
+
+  // =========================
+  // RENDER
+  // =========================
+  return `
+    <div class="fade-in">
+
+        <!-- HEADER -->
+        <div class="page-header">
+            <h2 class="page-title">Diagnóstico de Gastos vs Ingresos</h2>
+            <span class="text-muted">Análisis detallado por vehículo</span>
+        </div>
+
+        <!-- 1️⃣ ESTADO FINANCIERO -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Estado Financiero</h3>
+            </div>
+            <div class="card-body">
+                <div class="balance-grid">
+                    <div class="balance-card income">
+                        <p>Ingresos Esperados</p>
+                        <p>${formatCurrency(analisis.ingresos_esperados)}</p>
+                    </div>
+                    <div class="balance-card expense">
+                        <p>Gastos Incurridos</p>
+                        <p>${formatCurrency(analisis.gastos_incurridos)}</p>
+                    </div>
+                    <div class="balance-card profit">
+                        <p>Utilidad Neta</p>
+                        <p>${formatCurrency(analisis.utilidad_neta)}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2️⃣ VEHÍCULOS POR ETAPA -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Vehículos por Etapa</h3>
+            </div>
+            <div class="card-body">
+                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px;">
+                    ${analisis.por_etapa.map(etapa => `
+                        <div style="padding:16px; background:var(--bg-secondary); border-radius:6px; text-align:center;">
+                            <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom:8px;">
+                                ${etapa.etapa}
+                            </p>
+                            <p class="font-bold" style="font-size:1.5rem;">
+                                ${etapa.cantidad}
+                            </p>
+                        </div>
+                    `).join("")}
+                </div>
+            </div>
+        </div>
+
+        <!-- 3️⃣ BUSCADOR DIAGNÓSTICO -->
+        ${renderAdvancedSearch()}
+
+        <!-- 4️⃣ DETALLE POR VEHÍCULO -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Detalle por Vehículo</h3>
+            </div>
+            <div class="card-body">
+                ${vehiculos.map(vehicle => {
+
+                  const balance = getBalanceDetallado(vehicle.id);
+
+                  return `
+                    <div style="margin-bottom:24px; padding-bottom:24px; border-bottom:1px solid var(--border-color);">
+
+                        <!-- HEADER VEHÍCULO -->
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                            <div>
+                                <h4 style="font-size:1.125rem; font-weight:600;">
+                                    ${vehicle.placa} - ${vehicle.cliente.nombre}
+                                </h4>
+                                <p class="text-muted">
+                                    ${vehicle.marca} ${vehicle.modelo} ${vehicle.anio}
+                                </p>
+                            </div>
+                            <span class="badge ${
+                              balance.estado_rentabilidad === "Rentable"
+                                ? "badge-success"
+                                : "badge-danger"
+                            }">
+                                ${balance.estado_rentabilidad}
+                            </span>
+                        </div>
+
+                        <!-- RESUMEN FINANCIERO VEHÍCULO -->
+                        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px;">
+                            <div class="balance-card income">
+                                <p>COBRADO</p>
+                                <p>${formatCurrency(balance.ingresosCobrados)}</p>
+                            </div>
+                            <div class="balance-card expense">
+                                <p>GASTADO</p>
+                                <p>${formatCurrency(balance.totalGastos)}</p>
+                            </div>
+                            <div class="balance-card profit">
+                                <p>UTILIDAD</p>
+                                <p>${formatCurrency(balance.balance)}</p>
+                            </div>
+                            <div class="balance-card">
+                                <p>MARGEN</p>
+                                <p>${balance.margen}%</p>
+                            </div>
+                        </div>
+
+                        <!-- DETALLE DE GASTOS -->
+                        <p style="font-size:0.875rem; font-weight:600; margin-bottom:8px;">
+                            Detalle de Gastos
+                        </p>
+
+                        ${balance.detalleGastos.map(detalle => `
+                            <div style="margin-bottom:12px; padding:8px; background:var(--bg-secondary); border-radius:6px;">
+                                <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                                    <span style="font-weight:500;">
+                                        ${detalle.categoria}
+                                    </span>
+                                    <span class="font-bold text-danger">
+                                        ${formatCurrency(detalle.total)}
+                                    </span>
+                                </div>
+
+                                <div style="display:grid; gap:4px;">
+                                    ${detalle.items.map(item => `
+                                        <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-secondary);">
+                                            <span>${item.concepto}</span>
+                                            <span>${formatCurrency(item.monto)}</span>
+                                        </div>
+                                    `).join("")}
+                                </div>
+                            </div>
+                        `).join("")}
+
+                    </div>
+                  `;
+                }).join("")}
+            </div>
+        </div>
+
+    </div>
+  `;
 }
 
 // ============================================
@@ -3154,6 +4034,43 @@ function renderAdvancedSearch() {
         <div class="search-group">
           <input type="text" class="search-input" id="searchProforma" placeholder="🔍 Número de proforma..." />
         </div>
+        <div class="search-group">
+          <select class="search-input" id="filterEstado">
+            <option value="">Todos los estados</option>
+            <option value="Ingresado">Ingresado</option>
+            <option value="Esperando aprobación">Esperando aprobación</option>
+            <option value="Procesada por seguro">Procesada por seguro</option>
+            <option value="Aprobada - Orden de trabajo">Aprobada - Orden de trabajo</option>
+            <option value="En reparación">En reparación</option>
+            <option value="Finalizado">Finalizado</option>
+          </select>
+        </div>
+        <div class="search-group">
+          <input type="date" class="search-input" id="filterFechaInicio" />
+        </div>
+        <div class="search-group">
+          <input type="date" class="search-input" id="filterFechaFin" />
+        </div>
+        <button class="btn btn-primary" id="btnLimpiarFiltros" style="padding: 8px 16px; font-size: 0.875rem;">Limpiar filtros</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderAdvancedSearch1() {
+  return `
+    <div class="search-advanced-container">
+      <div class="search-filters">
+        <div class="search-group">
+          <input type="text" class="search-input" id="searchPlaca" placeholder="🔍 Buscar por placa..." />
+        </div>
+        <div class="search-group">
+          <input type="text" class="search-input" id="searchCliente" placeholder="🔍 Buscar por cliente..." />
+        </div>
+        <div class="search-group">
+          <input type="text" class="search-input" id="searchSeguro" placeholder="🔍 Buscar por sucursal..." />
+        </div>
+       
         <div class="search-group">
           <select class="search-input" id="filterEstado">
             <option value="">Todos los estados</option>
