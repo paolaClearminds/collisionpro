@@ -1,0 +1,284 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model branches {
+  id         BigInt     @id @default(autoincrement())
+  name       String     @db.VarChar(100)
+  address    String?
+  phone      String?    @db.VarChar(20)
+  city       String?    @db.VarChar(50)
+  is_active  Boolean?   @default(true)
+  created_at DateTime?  @default(now()) @db.Timestamptz(6)
+  expenses   expenses[]
+  users      users[]
+  vehicles   vehicles[]
+}
+
+model clients {
+  id         BigInt     @id @default(autoincrement())
+  id_type    String?    @default("ID_CARD") @db.VarChar(20)
+  id_number  String     @db.VarChar(20)
+  full_name  String     @db.VarChar(150)
+  phone      String?    @db.VarChar(20)
+  email      String?    @db.VarChar(100)
+  address    String?
+  created_at DateTime?  @default(now()) @db.Timestamptz(6)
+  vehicles   vehicles[]
+}
+
+model estimate_items {
+  id               BigInt             @id @default(autoincrement())
+  estimate_id      BigInt?
+  item_type        item_type_enum
+  description      String
+  quantity         Decimal?           @default(1) @db.Decimal(10, 2)
+  unit_price       Decimal?           @default(0) @db.Decimal(10, 2)
+  discount_percent Decimal?           @default(0) @db.Decimal(5, 2)
+  line_total       Decimal?           @default(dbgenerated("((quantity * unit_price) * ((1)::numeric - (discount_percent / (100)::numeric)))")) @db.Decimal(10, 2)
+  estimates        estimates?         @relation(fields: [estimate_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  work_order_items work_order_items[]
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model estimates {
+  id                  BigInt                @id @default(autoincrement())
+  vehicle_id          BigInt?
+  created_by_user_id  BigInt?
+  estimate_number     String?               @db.VarChar(50)
+  version             Int?                  @default(1)
+  is_adjusted_version Boolean?              @default(false)
+  status              estimate_status_enum? @default(DRAFT)
+  created_date        DateTime?             @default(now()) @db.Timestamptz(6)
+  notes               String?
+  subtotal            Decimal?              @default(0) @db.Decimal(10, 2)
+  total_discount      Decimal?              @default(0) @db.Decimal(10, 2)
+  tax_amount          Decimal?              @default(0) @db.Decimal(10, 2)
+  grand_total         Decimal?              @default(0) @db.Decimal(10, 2)
+  estimate_items      estimate_items[]
+  users               users?                @relation(fields: [created_by_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  vehicles            vehicles?             @relation(fields: [vehicle_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  work_orders         work_orders[]
+
+  @@index([vehicle_id], map: "idx_estimates_vehicle")
+}
+
+model expense_items {
+  id          BigInt    @id @default(autoincrement())
+  expense_id  BigInt?
+  description String?   @db.VarChar(200)
+  quantity    Decimal?  @db.Decimal(10, 2)
+  unit_price  Decimal?  @db.Decimal(10, 2)
+  total       Decimal?  @db.Decimal(10, 2)
+  expenses    expenses? @relation(fields: [expense_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model expenses {
+  id                      BigInt               @id @default(autoincrement())
+  branch_id               BigInt?
+  supplier_id             BigInt?
+  vehicle_id              BigInt?
+  supplier_invoice_number String?              @db.VarChar(50)
+  expense_category        item_type_enum?
+  description             String?
+  total_amount            Decimal              @db.Decimal(10, 2)
+  expense_date            DateTime?            @default(dbgenerated("CURRENT_DATE")) @db.Date
+  payment_status          payment_status_enum? @default(PENDING)
+  evidence_url            String?
+  created_at              DateTime?            @default(now()) @db.Timestamptz(6)
+  expense_items           expense_items[]
+  branches                branches?            @relation(fields: [branch_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  suppliers               suppliers?           @relation(fields: [supplier_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  vehicles                vehicles?            @relation(fields: [vehicle_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([vehicle_id], map: "idx_expenses_vehicle")
+}
+
+model insurance_companies {
+  id           BigInt     @id @default(autoincrement())
+  name         String     @db.VarChar(100)
+  broker_name  String?    @db.VarChar(100)
+  broker_email String?    @db.VarChar(100)
+  created_at   DateTime?  @default(now()) @db.Timestamptz(6)
+  vehicles     vehicles[]
+}
+
+model invoices {
+  id                   BigInt       @id @default(autoincrement())
+  work_order_id        BigInt?
+  api_reference_id     String?      @db.VarChar(100)
+  invoice_number       String?      @db.VarChar(50)
+  issue_date           DateTime?    @db.Timestamptz(6)
+  total_charged_amount Decimal?     @db.Decimal(10, 2)
+  api_status           String?      @db.VarChar(20)
+  pdf_url              String?
+  xml_url              String?
+  created_at           DateTime?    @default(now()) @db.Timestamptz(6)
+  work_orders          work_orders? @relation(fields: [work_order_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model kanban_stages {
+  id         BigInt     @id @default(autoincrement())
+  name       String     @db.VarChar(50)
+  sort_order Int
+  color_hex  String?    @db.VarChar(10)
+  is_active  Boolean?   @default(true)
+  vehicles   vehicles[]
+}
+
+model media_files {
+  id          BigInt    @id @default(autoincrement())
+  vehicle_id  BigInt?
+  file_url    String
+  file_type   String?   @db.VarChar(10)
+  category    String?   @db.VarChar(50)
+  uploaded_at DateTime? @default(now()) @db.Timestamptz(6)
+  vehicles    vehicles? @relation(fields: [vehicle_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model roles {
+  id          BigInt    @id @default(autoincrement())
+  name        String    @db.VarChar(50)
+  permissions Json?     @default("{}")
+  created_at  DateTime? @default(now()) @db.Timestamptz(6)
+  users       users[]
+}
+
+model suppliers {
+  id            BigInt     @id @default(autoincrement())
+  business_name String     @db.VarChar(150)
+  tax_id        String?    @db.VarChar(20)
+  category      String?    @db.VarChar(50)
+  phone         String?    @db.VarChar(20)
+  created_at    DateTime?  @default(now()) @db.Timestamptz(6)
+  expenses      expenses[]
+}
+
+model users {
+  id               BigInt             @id @default(autoincrement())
+  auth_user_id     String?            @db.Uuid
+  branch_id        BigInt?
+  role_id          BigInt?
+  full_name        String             @db.VarChar(100)
+  email            String             @unique @db.VarChar(100)
+  avatar_url       String?
+  status           String?            @default("ACTIVE") @db.VarChar(20)
+  last_login       DateTime?          @db.Timestamptz(6)
+  created_at       DateTime?          @default(now()) @db.Timestamptz(6)
+  estimates        estimates[]
+  branches         branches?          @relation(fields: [branch_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  roles            roles?             @relation(fields: [role_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  work_order_items work_order_items[]
+}
+
+model vehicle_inspections {
+  id              BigInt    @id @default(autoincrement())
+  vehicle_id      BigInt?
+  parts_checklist Json?
+  accessories_log Json?
+  arrival_notes   String?
+  created_at      DateTime? @default(now()) @db.Timestamptz(6)
+  vehicles        vehicles? @relation(fields: [vehicle_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model vehicles {
+  id                      BigInt                @id @default(autoincrement())
+  branch_id               BigInt?
+  client_id               BigInt?
+  insurance_id            BigInt?
+  kanban_stage_id         BigInt?
+  license_plate           String                @db.VarChar(20)
+  brand                   String?               @db.VarChar(50)
+  model                   String?               @db.VarChar(50)
+  year                    Int?
+  color                   String?               @db.VarChar(30)
+  vin                     String?               @db.VarChar(50)
+  mileage                 Int?
+  damage_description      String?
+  entry_date              DateTime?             @default(now()) @db.Timestamptz(6)
+  estimated_delivery_date DateTime?             @db.Date
+  global_status           String?               @default("IN_SHOP") @db.VarChar(20)
+  created_at              DateTime?             @default(now()) @db.Timestamptz(6)
+  estimates               estimates[]
+  expenses                expenses[]
+  media_files             media_files[]
+  vehicle_inspections     vehicle_inspections[]
+  branches                branches?             @relation(fields: [branch_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  clients                 clients?              @relation(fields: [client_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  insurance_companies     insurance_companies?  @relation(fields: [insurance_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  kanban_stages           kanban_stages?        @relation(fields: [kanban_stage_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  work_orders             work_orders[]
+
+  @@index([client_id], map: "idx_vehicles_client")
+  @@index([license_plate], map: "idx_vehicles_plate")
+}
+
+model work_order_items {
+  id                     BigInt          @id @default(autoincrement())
+  work_order_id          BigInt?
+  estimate_item_id       BigInt?
+  description            String?
+  assigned_technician_id BigInt?
+  is_completed           Boolean?        @default(false)
+  completion_date        DateTime?       @db.Timestamptz(6)
+  users                  users?          @relation(fields: [assigned_technician_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  estimate_items         estimate_items? @relation(fields: [estimate_item_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  work_orders            work_orders?    @relation(fields: [work_order_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model work_orders {
+  id                 BigInt                  @id @default(autoincrement())
+  vehicle_id         BigInt?
+  origin_estimate_id BigInt?
+  order_number       String?                 @unique @db.VarChar(50)
+  status             work_order_status_enum? @default(OPEN)
+  start_date         DateTime?               @db.Timestamptz(6)
+  close_date         DateTime?               @db.Timestamptz(6)
+  created_at         DateTime?               @default(now()) @db.Timestamptz(6)
+  invoices           invoices[]
+  work_order_items   work_order_items[]
+  estimates          estimates?              @relation(fields: [origin_estimate_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  vehicles           vehicles?               @relation(fields: [vehicle_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([vehicle_id], map: "idx_work_orders_vehicle")
+}
+
+enum estimate_status_enum {
+  DRAFT
+  SENT
+  APPROVED
+  REJECTED
+  VOID
+}
+
+enum item_type_enum {
+  LABOR_BODYWORK
+  LABOR_PAINT
+  LABOR_MECHANICAL
+  SPARE_PART
+  THIRD_PARTY_SERVICE
+  SUPPLY
+  OTHER
+}
+
+enum payment_status_enum {
+  PENDING
+  PAID
+  PARTIAL
+}
+
+enum work_order_status_enum {
+  OPEN
+  IN_PROGRESS
+  HALTED
+  CLOSED
+  BILLED
+}

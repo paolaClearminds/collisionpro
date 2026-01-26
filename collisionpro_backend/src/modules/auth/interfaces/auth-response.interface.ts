@@ -1,0 +1,12 @@
+export interface AuthResponse {
+  accessToken: string;
+  refreshToken: string;
+  user: {
+    id: string;
+    email: string;
+    fullName?: string;
+    avatarUrl?: string;
+    emailVerified?: boolean;
+  };
+}
+
